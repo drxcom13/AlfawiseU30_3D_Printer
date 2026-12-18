@@ -1,0 +1,8 @@
+# Pelne zrodla Marlina (osobne repo git) - zmiany sa w marlin_zmiany/
+/marlin/
+# Kopia oryginalnego firmware producenta - nie publikujemy
+/marlin_wsad/backup_oryginal_*/
+MPLABXLog.xml
+*.log
+__pycache__/
+.pio/

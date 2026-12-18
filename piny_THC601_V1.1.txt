@@ -1,0 +1,49 @@
+PRZYPISANIE PINOW - plyta THC601_V1.1 (ATmega2560), Alfawise U30 / TronHoo T300
+Zrodlo: analiza oryginalnego firmware "Marlin T300 V1.2" (odczyt z procesora).
+
+Potwierdzone dwiema metodami: (1) bezposrednie operacje na portach w kodzie
+(ISR steppera, set_directions, setup, ISR temperatur, odczyt krancowek)
+oraz (2) tabela SENSITIVE_PINS z Marlina (adres flash 0x06A2).
+
+FUNKCJA            PORT AVR   PIN ARDUINO   UWAGI
+-----------------  --------   -----------   ---------------------------------
+X STEP             PF4        D58 (A4)
+X DIR              PF3        D57 (A3)
+X ENABLE           PF2        D56 (A2)      aktywny stanem niskim
+Y STEP             PC4        D33
+Y DIR              PC3        D34
+Y ENABLE           PC5        D32           aktywny stanem niskim
+Z STEP             PF6        D60 (A6)
+Z DIR              PF7        D61 (A7)
+Z ENABLE           PF5        D59 (A5)      aktywny stanem niskim
+E0 STEP            PE4        D2
+E0 DIR             PE3        D5
+E0 ENABLE          PE5        D3            aktywny stanem niskim
+
+X MIN (krancowka)  PK2        D64 (A10)     pull-up
+Y MIN (krancowka)  PC6        D31           pull-up
+Z MIN (krancowka)  PK6        D68 (A14)     pull-up
+Czujnik filamentu  PK1        D63 (A9)      pull-up, raportowany w M119 jako "filament"
+
+Grzalka dyszy      PH3        D6            soft-PWM
+Termistor dyszy    PK0        ADC8 / A8 (D62)
+Grzalka stolu      PG5        D4
+Termistor stolu    PK7        ADC15 / A15 (D69)
+Wentylator         PB6        D12           PWM (OC1B)
+
+Ekran dotykowy     USART2     RX2 PH0 (D17), TX2 PH1 (D16)
+USB (komputer)     USART0     D0/D1 przez konwerter USB
+Karta SD (SPI)     PB0-PB3    SS D53, SCK D52, MOSI D51, MISO D50
+
+NIEPEWNE:
+- PH4 (D7): wejscie z pull-upem czytane przy starcie - prawdopodobnie
+  detekcja zaniku zasilania (power-loss) albo zworka konfiguracyjna.
+- D55 (PF1/A1): wpisany na liste chronionych pinow, ale nieuzywany w kodzie
+  bezposrednio - prawdopodobnie PS_ON albo zarezerwowany.
+
+DO SPRAWDZENIA NA DRUKARCE:
+- Polaryzacja krancowek: oryginal wyglada na "INVERTING = true"
+  (zadzialanie = stan niski). Sprawdz M119 / QUERY_ENDSTOPS.
+- Kierunki osi (DIR): ustal na drukarce, odwracajac w konfiguracji w razie potrzeby.
+
+Ustawienia z EEPROM oryginalu: kroki/mm X80 Y80 Z400 E96.

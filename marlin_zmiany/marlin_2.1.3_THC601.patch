@@ -1,0 +1,1413 @@
+diff --git a/Marlin/Configuration.h b/Marlin/Configuration.h
+index be1026b..bf3ccfc 100644
+--- a/Marlin/Configuration.h
++++ b/Marlin/Configuration.h
+@@ -46,7 +46,7 @@
+  *
+  * Example Configs:     https://github.com/MarlinFirmware/Configurations/branches/all
+  *
+- * Průša Calculator:    https://blog.prusa3d.com/calculator_3416/
++ * PrĹŻĹˇa Calculator:    https://blog.prusa3d.com/calculator_3416/
+  *
+  * Calibration Guides:  https://reprap.org/wiki/Calibration
+  *                      https://reprap.org/wiki/Triffid_Hunter%27s_Calibration_Guide
+@@ -61,14 +61,14 @@
+ // @section info
+ 
+ // Author info of this build printed to the host during boot and M115
+-#define STRING_CONFIG_H_AUTHOR "(MarlinFirmware)" // Original author or contributor.
++#define STRING_CONFIG_H_AUTHOR "(THC601 / Alfawise U30)" // Original author or contributor.
+ //#define CUSTOM_VERSION_FILE Version.h // Path from the root directory (no quotes)
+ 
+ // @section machine
+ 
+ // Choose the name from boards.h that matches your setup
+ #ifndef MOTHERBOARD
+-  #define MOTHERBOARD BOARD_RAMPS_14_EFB
++  #define MOTHERBOARD BOARD_THC601
+ #endif
+ 
+ // @section serial
+@@ -96,7 +96,7 @@
+  *
+  * :[2400, 9600, 19200, 38400, 57600, 115200, 250000, 500000, 1000000]
+  */
+-#define BAUDRATE 250000
++#define BAUDRATE 115200
+ 
+ //#define BAUD_RATE_GCODE     // Enable G-code M575 to set the baud rate
+ 
+@@ -144,7 +144,7 @@
+ //#define BLUETOOTH
+ 
+ // Name displayed in the LCD "Ready" message and Info menu
+-//#define CUSTOM_MACHINE_NAME "3D Printer"
++#define CUSTOM_MACHINE_NAME "Alfawise U30"
+ //#define CONFIGURABLE_MACHINE_NAME // Add G-code M550 to set/report the machine name
+ 
+ // Printer's unique ID, used by some programs to differentiate between machines.
+@@ -420,12 +420,12 @@
+  * Multi-Material Unit
+  * Set to one of these predefined models:
+  *
+- *   PRUSA_MMU1           : Průša MMU1 (The "multiplexer" version)
+- *   PRUSA_MMU2           : Průša MMU2
+- *   PRUSA_MMU2S          : Průša MMU2S (Requires MK3S extruder with motion sensor, EXTRUDERS = 5)
+- *   PRUSA_MMU3           : Průša MMU3  (Requires MK3S extruder with motion sensor and MMU firmware version 3.x.x, EXTRUDERS = 5)
+- *   EXTENDABLE_EMU_MMU2  : MMU with configurable number of filaments (ERCF, SMuFF or similar with Průša MMU2 compatible firmware)
+- *   EXTENDABLE_EMU_MMU2S : MMUS with configurable number of filaments (ERCF, SMuFF or similar with Průša MMU2 compatible firmware)
++ *   PRUSA_MMU1           : PrĹŻĹˇa MMU1 (The "multiplexer" version)
++ *   PRUSA_MMU2           : PrĹŻĹˇa MMU2
++ *   PRUSA_MMU2S          : PrĹŻĹˇa MMU2S (Requires MK3S extruder with motion sensor, EXTRUDERS = 5)
++ *   PRUSA_MMU3           : PrĹŻĹˇa MMU3  (Requires MK3S extruder with motion sensor and MMU firmware version 3.x.x, EXTRUDERS = 5)
++ *   EXTENDABLE_EMU_MMU2  : MMU with configurable number of filaments (ERCF, SMuFF or similar with PrĹŻĹˇa MMU2 compatible firmware)
++ *   EXTENDABLE_EMU_MMU2S : MMUS with configurable number of filaments (ERCF, SMuFF or similar with PrĹŻĹˇa MMU2 compatible firmware)
+  *   CHAMELEON            : 3D Chameleon Mk4 (EXTRUDERS = 2 to 4). A single button is pressed by an axis move.
+  *
+  * Requires NOZZLE_PARK_FEATURE to park print head in case MMU unit fails.
+@@ -482,9 +482,9 @@
+     //#define POWER_OFF_DELAY          60 // (s) Delay of poweroff after M81 command. Useful to let fans run for extra time.
+   #endif
+   #if ANY(AUTO_POWER_CONTROL, POWER_OFF_WAIT_FOR_COOLDOWN)
+-    //#define AUTO_POWER_E_TEMP        50 // (°C) PSU on if any extruder is over this temperature
+-    //#define AUTO_POWER_CHAMBER_TEMP  30 // (°C) PSU on if the chamber is over this temperature
+-    //#define AUTO_POWER_COOLER_TEMP   26 // (°C) PSU on if the cooler is over this temperature
++    //#define AUTO_POWER_E_TEMP        50 // (Â°C) PSU on if any extruder is over this temperature
++    //#define AUTO_POWER_CHAMBER_TEMP  30 // (Â°C) PSU on if the chamber is over this temperature
++    //#define AUTO_POWER_COOLER_TEMP   26 // (Â°C) PSU on if the cooler is over this temperature
+   #endif
+ #endif
+ 
+@@ -496,77 +496,77 @@
+ /**
+  * Temperature Sensors:
+  *
+- * NORMAL IS 4.7kΩ PULLUP! Hotend sensors can use 1kΩ pullup with correct resistor and table.
++ * NORMAL IS 4.7kÎ© PULLUP! Hotend sensors can use 1kÎ© pullup with correct resistor and table.
+  *
+  * ================================================================
+- *  Analog Thermistors - 4.7kΩ pullup - Normal
++ *  Analog Thermistors - 4.7kÎ© pullup - Normal
+  * ================================================================
+- *     1 : 100kΩ EPCOS - Best choice for EPCOS thermistors
+- *   331 : 100kΩ Same as #1, but 3.3V scaled for MEGA
+- *   332 : 100kΩ Same as #1, but 3.3V scaled for DUE
+- *     2 : 200kΩ ATC Semitec 204GT-2
+- *   202 : 200kΩ Copymaster 3D
+- *     3 : ???Ω  Mendel-parts thermistor
+- *     4 : 10kΩ  Generic Thermistor !! DO NOT use for a hotend - it gives bad resolution at high temp. !!
+- *     5 : 100kΩ ATC Semitec 104GT-2/104NT-4-R025H42G - Used in ParCan, J-Head, and E3D, SliceEngineering 300°C
+- *   501 : 100kΩ Zonestar - Tronxy X3A
+- *   502 : 100kΩ Zonestar - used by hot bed in Zonestar Průša P802M
+- *   503 : 100kΩ Zonestar (Z8XM2) Heated Bed thermistor
+- *   504 : 100kΩ Zonestar P802QR2 (Part# QWG-104F-B3950) Hotend Thermistor
+- *   505 : 100kΩ Zonestar P802QR2 (Part# QWG-104F-3950) Bed Thermistor
+- *   512 : 100kΩ RPW-Ultra hotend
+- *     6 : 100kΩ EPCOS - Not as accurate as table #1 (created using a fluke thermocouple)
+- *     7 : 100kΩ Honeywell 135-104LAG-J01
+- *    71 : 100kΩ Honeywell 135-104LAF-J01
+- *     8 : 100kΩ Vishay 0603 SMD NTCS0603E3104FXT
+- *     9 : 100kΩ GE Sensing AL03006-58.2K-97-G1
+- *    10 : 100kΩ RS PRO 198-961
+- *    11 : 100kΩ Keenovo AC silicone mats, most Wanhao i3 machines - beta 3950, 1%
+- *    12 : 100kΩ Vishay 0603 SMD NTCS0603E3104FXT (#8) - calibrated for Makibox hot bed
+- *    13 : 100kΩ Hisense up to 300°C - for "Simple ONE" & "All In ONE" hotend - R25 = 100 kOhm, beta25 = 4100 K, 4.7kΩ pull-up
+- *    14 : 100kΩ (R25), 4092K (beta25), 4.7kΩ pull-up, bed thermistor (as used in Ender-5 S1)
+- *    15 : 100kΩ Calibrated for JGAurora A5 hotend
+- *    17 : 100kΩ Dagoma NTC white thermistor
+- *    18 : 200kΩ ATC Semitec 204GT-2 Dagoma.Fr - MKS_Base_DKU001327
+- *    22 : 100kΩ GTM32 Pro vB - hotend - 4.7kΩ pullup to 3.3V and 220Ω to analog input
+- *    23 : 100kΩ GTM32 Pro vB - bed - 4.7kΩ pullup to 3.3v and 220Ω to analog input
+- *    30 : 100kΩ Kis3d Silicone heating mat 200W/300W with 6mm precision cast plate (EN AW 5083) NTC100K - beta 3950
+- *    60 : 100kΩ Maker's Tool Works Kapton Bed Thermistor - beta 3950
+- *    61 : 100kΩ Formbot/Vivedino 350°C Thermistor - beta 3950
+- *    66 : 4.7MΩ Dyze Design / Trianglelab T-D500 500°C High Temperature Thermistor
+- *    67 : 500kΩ SliceEngineering 450°C Thermistor
++ *     1 : 100kÎ© EPCOS - Best choice for EPCOS thermistors
++ *   331 : 100kÎ© Same as #1, but 3.3V scaled for MEGA
++ *   332 : 100kÎ© Same as #1, but 3.3V scaled for DUE
++ *     2 : 200kÎ© ATC Semitec 204GT-2
++ *   202 : 200kÎ© Copymaster 3D
++ *     3 : ???Î©  Mendel-parts thermistor
++ *     4 : 10kÎ©  Generic Thermistor !! DO NOT use for a hotend - it gives bad resolution at high temp. !!
++ *     5 : 100kÎ© ATC Semitec 104GT-2/104NT-4-R025H42G - Used in ParCan, J-Head, and E3D, SliceEngineering 300Â°C
++ *   501 : 100kÎ© Zonestar - Tronxy X3A
++ *   502 : 100kÎ© Zonestar - used by hot bed in Zonestar PrĹŻĹˇa P802M
++ *   503 : 100kÎ© Zonestar (Z8XM2) Heated Bed thermistor
++ *   504 : 100kÎ© Zonestar P802QR2 (Part# QWG-104F-B3950) Hotend Thermistor
++ *   505 : 100kÎ© Zonestar P802QR2 (Part# QWG-104F-3950) Bed Thermistor
++ *   512 : 100kÎ© RPW-Ultra hotend
++ *     6 : 100kÎ© EPCOS - Not as accurate as table #1 (created using a fluke thermocouple)
++ *     7 : 100kÎ© Honeywell 135-104LAG-J01
++ *    71 : 100kÎ© Honeywell 135-104LAF-J01
++ *     8 : 100kÎ© Vishay 0603 SMD NTCS0603E3104FXT
++ *     9 : 100kÎ© GE Sensing AL03006-58.2K-97-G1
++ *    10 : 100kÎ© RS PRO 198-961
++ *    11 : 100kÎ© Keenovo AC silicone mats, most Wanhao i3 machines - beta 3950, 1%
++ *    12 : 100kÎ© Vishay 0603 SMD NTCS0603E3104FXT (#8) - calibrated for Makibox hot bed
++ *    13 : 100kÎ© Hisense up to 300Â°C - for "Simple ONE" & "All In ONE" hotend - R25 = 100 kOhm, beta25 = 4100 K, 4.7kÎ© pull-up
++ *    14 : 100kÎ© (R25), 4092K (beta25), 4.7kÎ© pull-up, bed thermistor (as used in Ender-5 S1)
++ *    15 : 100kÎ© Calibrated for JGAurora A5 hotend
++ *    17 : 100kÎ© Dagoma NTC white thermistor
++ *    18 : 200kÎ© ATC Semitec 204GT-2 Dagoma.Fr - MKS_Base_DKU001327
++ *    22 : 100kÎ© GTM32 Pro vB - hotend - 4.7kÎ© pullup to 3.3V and 220Î© to analog input
++ *    23 : 100kÎ© GTM32 Pro vB - bed - 4.7kÎ© pullup to 3.3v and 220Î© to analog input
++ *    30 : 100kÎ© Kis3d Silicone heating mat 200W/300W with 6mm precision cast plate (EN AW 5083) NTC100K - beta 3950
++ *    60 : 100kÎ© Maker's Tool Works Kapton Bed Thermistor - beta 3950
++ *    61 : 100kÎ© Formbot/Vivedino 350Â°C Thermistor - beta 3950
++ *    66 : 4.7MÎ© Dyze Design / Trianglelab T-D500 500Â°C High Temperature Thermistor
++ *    67 : 500kÎ© SliceEngineering 450Â°C Thermistor
+  *    68 : PT100 Smplifier board from Dyze Design
+- *    70 : 100kΩ bq Hephestos 2
+- *    75 : 100kΩ Generic Silicon Heat Pad with NTC100K MGB18-104F39050L32
+- *   666 : 200kΩ Einstart S custom thermistor with 10k pullup.
+- *  2000 : 100kΩ Ultimachine Rambo TDK NTCG104LH104KT1 NTC100K motherboard Thermistor
++ *    70 : 100kÎ© bq Hephestos 2
++ *    75 : 100kÎ© Generic Silicon Heat Pad with NTC100K MGB18-104F39050L32
++ *   666 : 200kÎ© Einstart S custom thermistor with 10k pullup.
++ *  2000 : 100kÎ© Ultimachine Rambo TDK NTCG104LH104KT1 NTC100K motherboard Thermistor
+  *
+  * ================================================================
+- *  Analog Thermistors - 1kΩ pullup
+- *   Atypical, and requires changing out the 4.7kΩ pullup for 1kΩ.
++ *  Analog Thermistors - 1kÎ© pullup
++ *   Atypical, and requires changing out the 4.7kÎ© pullup for 1kÎ©.
+  *   (but gives greater accuracy and more stable PID)
+  * ================================================================
+- *    51 : 100kΩ EPCOS (1kΩ pullup)
+- *    52 : 200kΩ ATC Semitec 204GT-2 (1kΩ pullup)
+- *    55 : 100kΩ ATC Semitec 104GT-2 - Used in ParCan & J-Head (1kΩ pullup)
++ *    51 : 100kÎ© EPCOS (1kÎ© pullup)
++ *    52 : 200kÎ© ATC Semitec 204GT-2 (1kÎ© pullup)
++ *    55 : 100kÎ© ATC Semitec 104GT-2 - Used in ParCan & J-Head (1kÎ© pullup)
+  *
+  * ================================================================
+- *  Analog Thermistors - 10kΩ pullup - Atypical
++ *  Analog Thermistors - 10kÎ© pullup - Atypical
+  * ================================================================
+- *    99 : 100kΩ Found on some Wanhao i3 machines with a 10kΩ pull-up resistor
++ *    99 : 100kÎ© Found on some Wanhao i3 machines with a 10kÎ© pull-up resistor
+  *
+  * ================================================================
+  *  Analog RTDs (Pt100/Pt1000)
+  * ================================================================
+- *   110 : Pt100  with 1kΩ pullup (atypical)
+- *   147 : Pt100  with 4.7kΩ pullup
+- *  1010 : Pt1000 with 1kΩ pullup (atypical)
+- *  1022 : Pt1000 with 2.2kΩ pullup
+- *  1047 : Pt1000 with 4.7kΩ pullup (E3D)
++ *   110 : Pt100  with 1kÎ© pullup (atypical)
++ *   147 : Pt100  with 4.7kÎ© pullup
++ *  1010 : Pt1000 with 1kÎ© pullup (atypical)
++ *  1022 : Pt1000 with 2.2kÎ© pullup
++ *  1047 : Pt1000 with 4.7kÎ© pullup (E3D)
+  *    20 : Pt100  with circuit in the Ultimainboard V2.x with mainboard ADC reference voltage = INA826 amplifier-board supply voltage.
+  *                NOTE: (1) Must use an ADC input with no pullup. (2) Some INA826 amplifiers are unreliable at 3.3V so consider using sensor 147, 110, or 21.
+  *    21 : Pt100  with circuit in the Ultimainboard V2.x with 3.3v ADC reference voltage (STM32, LPC176x....) and 5V INA826 amplifier board supply.
+- *                NOTE: ADC pins are not 5V tolerant. Not recommended because it's possible to damage the CPU by going over 500°C.
++ *                NOTE: ADC pins are not 5V tolerant. Not recommended because it's possible to damage the CPU by going over 500Â°C.
+  *   201 : Pt100  with circuit in Overlord, similar to Ultimainboard V2.x
+  *
+  * ================================================================
+@@ -574,8 +574,8 @@
+  * ================================================================
+  *    -5 : MAX31865 with Pt100/Pt1000, 2, 3, or 4-wire  (only for sensors 0-2 and bed)
+  *                  NOTE: You must uncomment/set the MAX31865_*_OHMS_n defines below.
+- *    -3 : MAX31855 with Thermocouple, -200°C to +700°C (only for sensors 0-2 and bed)
+- *    -2 : MAX6675  with Thermocouple, 0°C to +700°C    (only for sensors 0-2 and bed)
++ *    -3 : MAX31855 with Thermocouple, -200Â°C to +700Â°C (only for sensors 0-2 and bed)
++ *    -2 : MAX6675  with Thermocouple, 0Â°C to +700Â°C    (only for sensors 0-2 and bed)
+  *
+  *  NOTE: Ensure TEMP_n_CS_PIN is set in your pins file for each TEMP_SENSOR_n using an SPI Thermocouple. By default,
+  *        Hardware SPI on the default serial bus is used. If you have also set TEMP_n_SCK_PIN and TEMP_n_MISO_PIN,
+@@ -601,8 +601,8 @@
+  *  1000 : Custom - Specify parameters in Configuration_adv.h
+  *
+  *   !!! Use these for Testing or Development purposes. NEVER for production machine. !!!
+- *   998 : Dummy Table that ALWAYS reads 25°C or the temperature defined below.
+- *   999 : Dummy Table that ALWAYS reads 100°C or the temperature defined below.
++ *   998 : Dummy Table that ALWAYS reads 25Â°C or the temperature defined below.
++ *   999 : Dummy Table that ALWAYS reads 100Â°C or the temperature defined below.
+  */
+ #define TEMP_SENSOR_0 1
+ #define TEMP_SENSOR_1 0
+@@ -626,8 +626,8 @@
+ 
+ // Resistor values when using MAX31865 sensors (-5) on TEMP_SENSOR_0 / 1 / 2 / BED
+ #if TEMP_SENSOR_IS_MAX_TC(0)
+-  #define MAX31865_SENSOR_OHMS_0      100 // (Ω) Typically 100 or 1000 (PT100 or PT1000)
+-  #define MAX31865_CALIBRATION_OHMS_0 430 // (Ω) Typically 430 for Adafruit PT100; 4300 for Adafruit PT1000
++  #define MAX31865_SENSOR_OHMS_0      100 // (Î©) Typically 100 or 1000 (PT100 or PT1000)
++  #define MAX31865_CALIBRATION_OHMS_0 430 // (Î©) Typically 430 for Adafruit PT100; 4300 for Adafruit PT1000
+ #endif
+ #if TEMP_SENSOR_IS_MAX_TC(1)
+   #define MAX31865_SENSOR_OHMS_1      100
+@@ -644,29 +644,29 @@
+ 
+ #if HAS_E_TEMP_SENSOR
+   #define TEMP_RESIDENCY_TIME         10  // (seconds) Time to wait for hotend to "settle" in M109
+-  #define TEMP_WINDOW                  1  // (°C) Temperature proximity for the "temperature reached" timer
+-  #define TEMP_HYSTERESIS              3  // (°C) Temperature proximity considered "close enough" to the target
+-  //#define TEMP_SETTLE_BAND           3  // (°C) Time in range (TEMP_RESIDENCY_TIME, heat soak) counts from when the hotend gets this close to the target. (Default: TEMP_HYSTERESIS)
++  #define TEMP_WINDOW                  1  // (Â°C) Temperature proximity for the "temperature reached" timer
++  #define TEMP_HYSTERESIS              3  // (Â°C) Temperature proximity considered "close enough" to the target
++  //#define TEMP_SETTLE_BAND           3  // (Â°C) Time in range (TEMP_RESIDENCY_TIME, heat soak) counts from when the hotend gets this close to the target. (Default: TEMP_HYSTERESIS)
+ #endif
+ 
+ #if TEMP_SENSOR_BED
+   #define TEMP_BED_RESIDENCY_TIME     10  // (seconds) Time to wait for bed to "settle" in M190
+-  #define TEMP_BED_WINDOW              1  // (°C) Temperature proximity for the "temperature reached" timer
+-  #define TEMP_BED_HYSTERESIS          3  // (°C) Temperature proximity considered "close enough" to the target
+-  //#define TEMP_BED_SETTLE_BAND       3  // (°C) Time in range (TEMP_BED_RESIDENCY_TIME, heat soak) counts from when the bed gets this close to the target. (Default: TEMP_BED_HYSTERESIS)
++  #define TEMP_BED_WINDOW              1  // (Â°C) Temperature proximity for the "temperature reached" timer
++  #define TEMP_BED_HYSTERESIS          3  // (Â°C) Temperature proximity considered "close enough" to the target
++  //#define TEMP_BED_SETTLE_BAND       3  // (Â°C) Time in range (TEMP_BED_RESIDENCY_TIME, heat soak) counts from when the bed gets this close to the target. (Default: TEMP_BED_HYSTERESIS)
+ #endif
+ 
+ #if TEMP_SENSOR_CHAMBER
+   #define TEMP_CHAMBER_RESIDENCY_TIME 10  // (seconds) Time to wait for chamber to "settle" in M191
+-  #define TEMP_CHAMBER_WINDOW          1  // (°C) Temperature proximity for the "temperature reached" timer
+-  #define TEMP_CHAMBER_HYSTERESIS      3  // (°C) Temperature proximity considered "close enough" to the target
++  #define TEMP_CHAMBER_WINDOW          1  // (Â°C) Temperature proximity for the "temperature reached" timer
++  #define TEMP_CHAMBER_HYSTERESIS      3  // (Â°C) Temperature proximity considered "close enough" to the target
+ #endif
+ 
+ /**
+  * Redundant Temperature Sensor (TEMP_SENSOR_REDUNDANT)
+  *
+  * Use a temp sensor as a redundant sensor for another reading. Select an unused temperature sensor, and another
+- * sensor you'd like it to be redundant for. If the two thermistors differ by TEMP_SENSOR_REDUNDANT_MAX_DIFF (°C),
++ * sensor you'd like it to be redundant for. If the two thermistors differ by TEMP_SENSOR_REDUNDANT_MAX_DIFF (Â°C),
+  * the print will be aborted. Whichever sensor is selected will have its normal functions disabled; i.e. selecting
+  * the Bed sensor (-1) will disable bed heating/monitoring.
+  *
+@@ -675,7 +675,7 @@
+ #if TEMP_SENSOR_REDUNDANT
+   #define TEMP_SENSOR_REDUNDANT_SOURCE    E1  // The sensor that will provide the redundant reading.
+   #define TEMP_SENSOR_REDUNDANT_TARGET    E0  // The sensor that we are providing a redundant reading for.
+-  #define TEMP_SENSOR_REDUNDANT_MAX_DIFF  10  // (°C) Temperature difference that will trigger a print abort.
++  #define TEMP_SENSOR_REDUNDANT_MAX_DIFF  10  // (Â°C) Temperature difference that will trigger a print abort.
+ #endif
+ 
+ // @section temperature
+@@ -696,7 +696,7 @@
+ // Above this temperature the heater will be switched off.
+ // This can protect components from overheating, but NOT from shorts and failures.
+ // (Use MINTEMP for thermistor short/failure protection.)
+-#define HEATER_0_MAXTEMP 275
++#define HEATER_0_MAXTEMP 265
+ #define HEATER_1_MAXTEMP 275
+ #define HEATER_2_MAXTEMP 275
+ #define HEATER_3_MAXTEMP 275
+@@ -704,7 +704,7 @@
+ #define HEATER_5_MAXTEMP 275
+ #define HEATER_6_MAXTEMP 275
+ #define HEATER_7_MAXTEMP 275
+-#define BED_MAXTEMP      150
++#define BED_MAXTEMP      110
+ #define CHAMBER_MAXTEMP  60
+ 
+ /**
+@@ -713,9 +713,9 @@
+  * (especially before PID tuning). Setting the target temperature too close to MAXTEMP guarantees
+  * a MAXTEMP shutdown! Use these values to forbid temperatures being set too close to MAXTEMP.
+  */
+-#define HOTEND_OVERSHOOT 15   // (°C) Forbid temperatures over MAXTEMP - OVERSHOOT
+-#define BED_OVERSHOOT    10   // (°C) Forbid temperatures over MAXTEMP - OVERSHOOT
+-#define COOLER_OVERSHOOT  2   // (°C) Forbid temperatures closer than OVERSHOOT
++#define HOTEND_OVERSHOOT 15   // (Â°C) Forbid temperatures over MAXTEMP - OVERSHOOT
++#define BED_OVERSHOOT    10   // (Â°C) Forbid temperatures over MAXTEMP - OVERSHOOT
++#define COOLER_OVERSHOOT  2   // (Â°C) Forbid temperatures closer than OVERSHOOT
+ 
+ //===========================================================================
+ //============================= PID Settings ================================
+@@ -750,9 +750,9 @@
+     #define DEFAULT_KI_LIST {   1.08,   1.08 }
+     #define DEFAULT_KD_LIST { 114.00, 114.00 }
+   #else
+-    #define DEFAULT_KP  22.20
+-    #define DEFAULT_KI   1.08
+-    #define DEFAULT_KD 114.00
++    #define DEFAULT_KP  19.01   // M303 E0 S240 C8, 2026-12-13 (S210: 23.19 / 1.75 / 76.94)
++    #define DEFAULT_KI   1.40
++    #define DEFAULT_KD  64.61
+   #endif
+ #else
+   #define BANG_MAX 255    // Limit hotend current while in bang-bang mode; 255=full current
+@@ -779,14 +779,14 @@
+   //#define MPC_PTC                                   // Hotend power changes with temperature (e.g., PTC heat cartridges).
+   #if ENABLED(MPC_PTC)
+     #define MPC_HEATER_ALPHA { 0.0028f }              // Temperature coefficient of resistance of the heat cartridges.
+-    #define MPC_HEATER_REFTEMP { 20 }                 // (°C) Reference temperature for MPC_HEATER_POWER and MPC_HEATER_ALPHA.
++    #define MPC_HEATER_REFTEMP { 20 }                 // (Â°C) Reference temperature for MPC_HEATER_POWER and MPC_HEATER_ALPHA.
+   #endif
+ 
+   #define MPC_INCLUDE_FAN                             // Model the fan speed?
+ 
+   // Measured physical constants from M306
+   #define MPC_BLOCK_HEAT_CAPACITY { 16.7f }           // (J/K) Heat block heat capacities.
+-  #define MPC_SENSOR_RESPONSIVENESS { 0.22f }         // (K/s per ∆K) Rate of change of sensor temperature from heat block.
++  #define MPC_SENSOR_RESPONSIVENESS { 0.22f }         // (K/s per â†K) Rate of change of sensor temperature from heat block.
+   #define MPC_AMBIENT_XFER_COEFF { 0.068f }           // (W/K) Heat transfer coefficients from heat block to room air with fan off.
+   #if ENABLED(MPC_INCLUDE_FAN)
+     #define MPC_AMBIENT_XFER_COEFF_FAN255 { 0.097f }  // (W/K) Heat transfer coefficients from heat block to room air with fan on full.
+@@ -841,7 +841,7 @@
+  *
+  * With this option disabled, bang-bang will be used. BED_LIMIT_SWITCHING enables hysteresis.
+  */
+-//#define PIDTEMPBED
++#define PIDTEMPBED
+ 
+ #if ENABLED(PIDTEMPBED)
+   //#define MIN_BED_POWER 0   // Min power to improve PID stability (0..MAX_BED_POWER).
+@@ -850,9 +850,9 @@
+ 
+   // 120V 250W silicone heater into 4mm borosilicate (MendelMax 1.5+)
+   // from FOPDT model - kp=.39 Tp=405 Tdead=66, Tc set to 79.2, aggressive factor of .15 (vs .1, 1, 10)
+-  #define DEFAULT_BED_KP  10.00
+-  #define DEFAULT_BED_KI   0.023
+-  #define DEFAULT_BED_KD 305.4
++  #define DEFAULT_BED_KP  79.13   // M303 E-1 S80 C8, 2026-12-13 (S60: 68.13 / 13.00 / 238.13)
++  #define DEFAULT_BED_KI  15.58
++  #define DEFAULT_BED_KD 267.94
+ 
+   // FIND YOUR OWN: "M303 E-1 C8 S90" to run autotune on the bed at 90 degreesC for 8 cycles.
+ #else
+@@ -1122,7 +1122,7 @@
+  *
+  * - Positive angles rotate counterclockwise when looking down from above.
+  * - Theta is the shoulder angle. 0 degrees aligns to Cartesian positive X.
+- * - Psi is the elbow angle. 0° is straight, ±180° is completely folded (right-handed positive, left-handed negative).
++ * - Psi is the elbow angle. 0Â° is straight, Â±180Â° is completely folded (right-handed positive, left-handed negative).
+  *
+  * The Morgan SCARA was developed by QHARLEY in South Africa in 2012-2013.
+  * Implemented and slightly reworked by JCERNY in June, 2014.
+@@ -1326,11 +1326,11 @@
+  * Endstop "Hit" State
+  * Set to the state (HIGH or LOW) that applies to each endstop.
+  */
+-#define X_MIN_ENDSTOP_HIT_STATE HIGH
++#define X_MIN_ENDSTOP_HIT_STATE LOW
+ #define X_MAX_ENDSTOP_HIT_STATE HIGH
+-#define Y_MIN_ENDSTOP_HIT_STATE HIGH
++#define Y_MIN_ENDSTOP_HIT_STATE LOW
+ #define Y_MAX_ENDSTOP_HIT_STATE HIGH
+-#define Z_MIN_ENDSTOP_HIT_STATE HIGH
++#define Z_MIN_ENDSTOP_HIT_STATE LOW
+ #define Z_MAX_ENDSTOP_HIT_STATE HIGH
+ #define I_MIN_ENDSTOP_HIT_STATE HIGH
+ #define I_MAX_ENDSTOP_HIT_STATE HIGH
+@@ -1388,11 +1388,11 @@
+ //#define DISTINCT_E_FACTORS
+ 
+ /**
+- * Default Axis Steps Per Unit (linear=steps/mm, rotational=steps/°)
++ * Default Axis Steps Per Unit (linear=steps/mm, rotational=steps/Â°)
+  * Override with M92 (when enabled below)
+  *                                      X, Y, Z [, I [, J [, K...]]], E0 [, E1[, E2...]]
+  */
+-#define DEFAULT_AXIS_STEPS_PER_UNIT   { 80, 80, 400, 500 }
++#define DEFAULT_AXIS_STEPS_PER_UNIT   { 80, 80, 400, 137.14 }   // E calibrated 2026-12-13 (100 mm test)
+ 
+ /**
+  * Enable support for M92. Disable to save at least ~530 bytes of flash.
+@@ -1400,11 +1400,11 @@
+ #define EDITABLE_STEPS_PER_UNIT
+ 
+ /**
+- * Default Max Feed Rate (linear=mm/s, rotational=°/s)
++ * Default Max Feed Rate (linear=mm/s, rotational=Â°/s)
+  * Override with M203
+  *                                      X, Y, Z [, I [, J [, K...]]], E0 [, E1[, E2...]]
+  */
+-#define DEFAULT_MAX_FEEDRATE          { 300, 300, 5, 25 }
++#define DEFAULT_MAX_FEEDRATE          { 200, 200, 10, 50 }
+ 
+ //#define LIMITED_MAX_FR_EDITING        // Limit edit via M203 or LCD to DEFAULT_MAX_FEEDRATE * 2
+ #if ENABLED(LIMITED_MAX_FR_EDITING)
+@@ -1412,12 +1412,12 @@
+ #endif
+ 
+ /**
+- * Default Max Acceleration (speed change with time) (linear=mm/(s^2), rotational=°/(s^2))
++ * Default Max Acceleration (speed change with time) (linear=mm/(s^2), rotational=Â°/(s^2))
+  * (Maximum start speed for accelerated moves)
+  * Override with M201
+  *                                      X, Y, Z [, I [, J [, K...]]], E0 [, E1[, E2...]]
+  */
+-#define DEFAULT_MAX_ACCELERATION      { 3000, 3000, 100, 10000 }
++#define DEFAULT_MAX_ACCELERATION      { 1000, 1000, 50, 5000 }
+ 
+ //#define LIMITED_MAX_ACCEL_EDITING     // Limit edit via M201 or LCD to DEFAULT_MAX_ACCELERATION * 2
+ #if ENABLED(LIMITED_MAX_ACCEL_EDITING)
+@@ -1425,16 +1425,16 @@
+ #endif
+ 
+ /**
+- * Default Acceleration (speed change with time) (linear=mm/(s^2), rotational=°/(s^2))
++ * Default Acceleration (speed change with time) (linear=mm/(s^2), rotational=Â°/(s^2))
+  * Override with M204
+  *
+  *   M204 P    Acceleration
+  *   M204 R    Retract Acceleration
+  *   M204 T    Travel Acceleration
+  */
+-#define DEFAULT_ACCELERATION          3000    // X, Y, Z and E acceleration for printing moves
+-#define DEFAULT_RETRACT_ACCELERATION  3000    // E acceleration for retracts
+-#define DEFAULT_TRAVEL_ACCELERATION   3000    // X, Y, Z acceleration for travel (non printing) moves
++#define DEFAULT_ACCELERATION          1000    // X, Y, Z and E acceleration for printing moves
++#define DEFAULT_RETRACT_ACCELERATION  1000    // E acceleration for retracts
++#define DEFAULT_TRAVEL_ACCELERATION   1000    // X, Y, Z acceleration for travel (non printing) moves
+ 
+ /**
+  * Default Jerk limits (mm/s)
+@@ -1475,13 +1475,13 @@
+ #if DISABLED(CLASSIC_JERK)
+   #define JUNCTION_DEVIATION_MM 0.013 // (mm) Distance from real junction edge
+   #define JD_HANDLE_SMALL_SEGMENTS    // Use curvature estimation instead of just the junction angle
+-                                      // for small segments (< 1mm) with large junction angles (> 135°).
++                                      // for small segments (< 1mm) with large junction angles (> 135Â°).
+ #endif
+ 
+ /**
+  * S-Curve Acceleration
+  *
+- * This option eliminates vibration during printing by fitting a Bézier
++ * This option eliminates vibration during printing by fitting a BĂ©zier
+  * curve to move acceleration, producing much smoother direction changes.
+  *
+  * See https://github.com/synthetos/TinyG/wiki/Jerk-Controlled-Motion-Explained
+@@ -1895,7 +1895,7 @@
+ // Require minimum nozzle and/or bed temperature for probing
+ //#define PREHEAT_BEFORE_PROBING
+ #if ENABLED(PREHEAT_BEFORE_PROBING)
+-  #define PROBING_NOZZLE_TEMP 120   // (°C) Only applies to E0 at this time
++  #define PROBING_NOZZLE_TEMP 120   // (Â°C) Only applies to E0 at this time
+   #define PROBING_BED_TEMP     50
+ #endif
+ 
+@@ -1936,7 +1936,7 @@
+ // Invert the stepper direction. Change (or reverse the motor connector) if an axis goes the wrong way.
+ #define INVERT_X_DIR false
+ #define INVERT_Y_DIR true
+-#define INVERT_Z_DIR false
++#define INVERT_Z_DIR true
+ //#define INVERT_I_DIR false
+ //#define INVERT_J_DIR false
+ //#define INVERT_K_DIR false
+@@ -1945,7 +1945,7 @@
+ //#define INVERT_W_DIR false
+ 
+ // For direct drive extruder v9 set to true, for geared extruder set to false.
+-#define INVERT_E0_DIR false
++#define INVERT_E0_DIR true
+ #define INVERT_E1_DIR false
+ #define INVERT_E2_DIR false
+ #define INVERT_E3_DIR false
+@@ -2004,16 +2004,16 @@
+ // @section geometry
+ 
+ // The size of the printable area
+-#define X_BED_SIZE 200
+-#define Y_BED_SIZE 200
++#define X_BED_SIZE 220
++#define Y_BED_SIZE 220
+ 
+-// Travel limits (linear=mm, rotational=°) after homing, corresponding to endstop positions.
++// Travel limits (linear=mm, rotational=Â°) after homing, corresponding to endstop positions.
+ #define X_MIN_POS 0
+ #define Y_MIN_POS 0
+ #define Z_MIN_POS 0
+ #define X_MAX_POS X_BED_SIZE
+ #define Y_MAX_POS Y_BED_SIZE
+-#define Z_MAX_POS 200
++#define Z_MAX_POS 250
+ //#define I_MIN_POS 0
+ //#define I_MAX_POS 50
+ //#define J_MIN_POS 0
+@@ -2083,7 +2083,7 @@
+  * RAMPS-based boards use SERVO3_PIN for the first runout sensor.
+  * For other boards you may need to define FIL_RUNOUT_PIN, FIL_RUNOUT2_PIN, etc.
+  */
+-//#define FILAMENT_RUNOUT_SENSOR
++//#define FILAMENT_RUNOUT_SENSOR   // off: sensor input is permanently shorted on this printer (not used)
+ #if ENABLED(FILAMENT_RUNOUT_SENSOR)
+   #define FIL_RUNOUT_ENABLED_DEFAULT true // Enable the sensor on startup. Override with M412 followed by M500.
+   #define NUM_RUNOUT_SENSORS   1          // Number of sensors, up to one per extruder. Define a FIL_RUNOUT#_PIN for each.
+@@ -2135,7 +2135,7 @@
+   // After a runout is detected, continue printing this length of filament
+   // before executing the runout script. Useful for a sensor at the end of
+   // a feed tube. Requires 4 bytes SRAM per sensor, plus 4 bytes overhead.
+-  //#define FILAMENT_RUNOUT_DISTANCE_MM 25
++  #define FILAMENT_RUNOUT_DISTANCE_MM 25   // ignore short sensor glitches (heater noise)
+ 
+   #ifdef FILAMENT_RUNOUT_DISTANCE_MM
+     // Enable this option to use an encoder disc that toggles the runout pin
+@@ -2258,7 +2258,7 @@
+  */
+ //#define PREHEAT_BEFORE_LEVELING
+ #if ENABLED(PREHEAT_BEFORE_LEVELING)
+-  #define LEVELING_NOZZLE_TEMP     120   // (°C) Only applies to E0 at this time
++  #define LEVELING_NOZZLE_TEMP     120   // (Â°C) Only applies to E0 at this time
+   #define LEVELING_BED_TEMP         50
+   //#define LEVELING_HEAT_SOAK_TIME 60   // (s) Time to wait for heat soak after heaters reach temperature
+ #endif
+@@ -2301,8 +2301,8 @@
+   #if ENABLED(G26_MESH_VALIDATION)
+     #define MESH_TEST_NOZZLE_SIZE    0.4  // (mm) Diameter of primary nozzle.
+     #define MESH_TEST_LAYER_HEIGHT   0.2  // (mm) Default layer height for G26.
+-    #define MESH_TEST_HOTEND_TEMP  205    // (°C) Default nozzle temperature for G26.
+-    #define MESH_TEST_BED_TEMP      60    // (°C) Default bed temperature for G26.
++    #define MESH_TEST_HOTEND_TEMP  205    // (Â°C) Default nozzle temperature for G26.
++    #define MESH_TEST_BED_TEMP      60    // (Â°C) Default bed temperature for G26.
+     #define G26_XY_FEEDRATE         20    // (mm/s) Feedrate for G26 XY moves.
+     #define G26_XY_FEEDRATE_TRAVEL 100    // (mm/s) Feedrate for G26 XY travel moves.
+     #define G26_RETRACT_MULTIPLIER   1.0  // G26 Q (retraction) used by default between mesh test elements.
+@@ -2492,8 +2492,8 @@
+  */
+ //#define PRECISE_Z_HOMING
+ 
+-// Homing speeds (linear=mm/min, rotational=°/min)
+-#define HOMING_FEEDRATE_MM_M { (50*60), (50*60), (4*60) }
++// Homing speeds (linear=mm/min, rotational=Â°/min)
++#define HOMING_FEEDRATE_MM_M { (50*60), (50*60), (8*60) }
+ 
+ // Edit homing feedrates with M210 and MarlinUI menu items
+ //#define EDITABLE_HOMING_FEEDRATE
+@@ -2574,7 +2574,7 @@
+  *   M501 - Read settings from EEPROM. (i.e., Throw away unsaved changes)
+  *   M502 - Revert settings to "factory" defaults. (Follow with M500 to init the EEPROM.)
+  */
+-//#define EEPROM_SETTINGS     // Persistent storage with M500 and M501
++#define EEPROM_SETTINGS     // Persistent storage with M500 and M501
+ //#define DISABLE_M503        // Saves ~2700 bytes of flash. Disable for release!
+ #define EEPROM_CHITCHAT       // Give feedback on EEPROM commands. Disable to save flash.
+ #define EEPROM_BOOT_SILENT    // Keep M503 quiet and only give errors during first load
+@@ -2638,7 +2638,7 @@
+  *    P1  Raise the nozzle always to Z-park height.
+  *    P2  Raise the nozzle by Z-park amount, limited to Z_MAX_POS.
+  */
+-//#define NOZZLE_PARK_FEATURE
++#define NOZZLE_PARK_FEATURE
+ 
+ #if ENABLED(NOZZLE_PARK_FEATURE)
+   // Specify a park position as { X, Y, Z_raise }
+@@ -2758,7 +2758,7 @@
+  *   M76 - Pause the print job timer
+  *   M77 - Stop the print job timer
+  */
+-#define PRINTJOB_TIMER_AUTOSTART
++//#define PRINTJOB_TIMER_AUTOSTART   // off: heating alone must not arm runout / print screen
+ 
+ // @section stats
+ 
+@@ -2774,7 +2774,7 @@
+  *
+  * View the current statistics with M78.
+  */
+-//#define PRINTCOUNTER
++#define PRINTCOUNTER
+ #if ENABLED(PRINTCOUNTER)
+   #define PRINTCOUNTER_SAVE_INTERVAL 60 // (minutes) EEPROM save interval during print. A value of 0 will save stats at end of print.
+ #endif
+@@ -2820,7 +2820,7 @@
+  * SD Card support is disabled by default. If your controller has an SD slot,
+  * you must uncomment the following option or it won't work.
+  */
+-//#define SDSUPPORT
++#define SDSUPPORT
+ 
+ /**
+  * SD CARD: ENABLE CRC
+@@ -2870,9 +2870,9 @@
+ #define DISPLAY_CHARSET_HD44780 JAPANESE
+ 
+ /**
+- * Info Screen Style (0:Classic, 1:Průša, 2:CNC)
++ * Info Screen Style (0:Classic, 1:PrĹŻĹˇa, 2:CNC)
+  *
+- * :[0:'Classic', 1:'Průša', 2:'CNC']
++ * :[0:'Classic', 1:'PrĹŻĹˇa', 2:'CNC']
+  */
+ #define LCD_INFO_SCREEN_STYLE 0
+ 
+@@ -3290,12 +3290,12 @@
+ //#define ENDER2_STOCKDISPLAY
+ 
+ //
+-// ANET and Tronxy 128×64 Full Graphics Controller as used on Anet A6
++// ANET and Tronxy 128Ă—64 Full Graphics Controller as used on Anet A6
+ //
+ //#define ANET_FULL_GRAPHICS_LCD
+ 
+ //
+-// GUCOCO CTC 128×64 Full Graphics Controller as used on GUCOCO CTC A10S
++// GUCOCO CTC 128Ă—64 Full Graphics Controller as used on GUCOCO CTC A10S
+ //
+ //#define CTC_A10S_A13
+ 
+@@ -3341,7 +3341,7 @@
+ //#define OLED_PANEL_TINYBOY2
+ 
+ //
+-// MKS OLED 1.3" 128×64 Full Graphics Controller
++// MKS OLED 1.3" 128Ă—64 Full Graphics Controller
+ // https://reprap.org/wiki/MKS_12864OLED
+ //
+ // Tiny, but very sharp OLED display
+@@ -3350,7 +3350,7 @@
+ //#define MKS_12864OLED_SSD1306  // Uses the SSD1306 controller
+ 
+ //
+-// Zonestar OLED 128×64 Full Graphics Controller
++// Zonestar OLED 128Ă—64 Full Graphics Controller
+ //
+ //#define ZONESTAR_12864LCD           // Graphical (DOGM) with ST7920 controller
+ //#define ZONESTAR_12864OLED          // 1.3" OLED with SH1106 controller
+@@ -3367,12 +3367,12 @@
+ //#define OVERLORD_OLED
+ 
+ //
+-// FYSETC OLED 2.42" 128×64 Full Graphics Controller with WS2812 RGB
++// FYSETC OLED 2.42" 128Ă—64 Full Graphics Controller with WS2812 RGB
+ // Where to find : https://www.aliexpress.com/item/4000345255731.html
+ //#define FYSETC_242_OLED_12864   // Uses the SSD1309 controller
+ 
+ //
+-// K.3D SSD1309 OLED 2.42" 128×64 Full Graphics Controller
++// K.3D SSD1309 OLED 2.42" 128Ă—64 Full Graphics Controller
+ //
+ //#define K3D_242_OLED_CONTROLLER   // Software SPI
+ 
+@@ -3451,6 +3451,16 @@
+ //
+ //#define MALYAN_LCD
+ 
++//
++// TronHoo / Alfawise U30 (THC601) original DWIN DGUS touch screen on USART2
++// Protocol reconstructed from the original "Marlin T300 V1.2" firmware.
++//
++#define TRONHOO_DGUS_LCD
++#if ENABLED(TRONHOO_DGUS_LCD)
++  #define LCD_SERIAL_PORT 2
++  #define LCD_BAUDRATE 115200
++#endif
++
+ //
+ // Touch UI for FTDI EVE (FT800/FT810) displays
+ // See Configuration_adv.h for all configuration options.
+@@ -3707,7 +3717,7 @@
+  *   TFT_ROTATE_270, TFT_ROTATE_270_MIRROR_X, TFT_ROTATE_270_MIRROR_Y,
+  *   TFT_MIRROR_X, TFT_MIRROR_Y, TFT_NO_ROTATION
+  *
+- * :{ 'TFT_NO_ROTATION':'None', 'TFT_ROTATE_90':'90°', 'TFT_ROTATE_90_MIRROR_X':'90° (Mirror X)', 'TFT_ROTATE_90_MIRROR_Y':'90° (Mirror Y)', 'TFT_ROTATE_180':'180°', 'TFT_ROTATE_180_MIRROR_X':'180° (Mirror X)', 'TFT_ROTATE_180_MIRROR_Y':'180° (Mirror Y)', 'TFT_ROTATE_270':'270°', 'TFT_ROTATE_270_MIRROR_X':'270° (Mirror X)', 'TFT_ROTATE_270_MIRROR_Y':'270° (Mirror Y)', 'TFT_MIRROR_X':'Mirror X', 'TFT_MIRROR_Y':'Mirror Y' }
++ * :{ 'TFT_NO_ROTATION':'None', 'TFT_ROTATE_90':'90Â°', 'TFT_ROTATE_90_MIRROR_X':'90Â° (Mirror X)', 'TFT_ROTATE_90_MIRROR_Y':'90Â° (Mirror Y)', 'TFT_ROTATE_180':'180Â°', 'TFT_ROTATE_180_MIRROR_X':'180Â° (Mirror X)', 'TFT_ROTATE_180_MIRROR_Y':'180Â° (Mirror Y)', 'TFT_ROTATE_270':'270Â°', 'TFT_ROTATE_270_MIRROR_X':'270Â° (Mirror X)', 'TFT_ROTATE_270_MIRROR_Y':'270Â° (Mirror Y)', 'TFT_MIRROR_X':'Mirror X', 'TFT_MIRROR_Y':'Mirror Y' }
+  */
+ //#define TFT_ROTATION TFT_NO_ROTATION
+ 
+diff --git a/Marlin/Configuration_adv.h b/Marlin/Configuration_adv.h
+index ddde4ad..ec2a00b 100644
+--- a/Marlin/Configuration_adv.h
++++ b/Marlin/Configuration_adv.h
+@@ -1800,7 +1800,7 @@
+ #endif
+ 
+ // Add 'M73' to set print job progress, overrides Marlin's built-in estimate
+-//#define SET_PROGRESS_MANUALLY
++#define SET_PROGRESS_MANUALLY   // M73 P/R from host or slicer (USB / OctoPrint prints)
+ #if ENABLED(SET_PROGRESS_MANUALLY)
+   #define SET_PROGRESS_PERCENT            // Add 'P' parameter to set percentage done
+   #define SET_REMAINING_TIME              // Add 'R' parameter to set remaining time
+@@ -1815,7 +1815,7 @@
+ #if HAS_DISPLAY && ANY(HAS_MEDIA, SET_PROGRESS_MANUALLY)
+   #define SHOW_PROGRESS_PERCENT           // Show print progress percentage (doesn't affect progress bar)
+   #define SHOW_ELAPSED_TIME               // Display elapsed printing time (prefix 'E')
+-  //#define SHOW_REMAINING_TIME           // Display estimated time to completion (prefix 'R')
++  #define SHOW_REMAINING_TIME             // Display estimated time to completion (prefix 'R')
+   #if ENABLED(SET_INTERACTION_TIME)
+     #define SHOW_INTERACTION_TIME         // Display time until next user interaction ('C' = filament change)
+   #endif
+@@ -2879,7 +2879,7 @@
+  * Currently handles M108, M112, M410, M876
+  * NOTE: Not yet implemented for all platforms.
+  */
+-//#define EMERGENCY_PARSER
++#define EMERGENCY_PARSER
+ 
+ /**
+  * Realtime Reporting (requires EMERGENCY_PARSER)
+@@ -3114,7 +3114,7 @@
+  *
+  * Enable PARK_HEAD_ON_PAUSE to add the G-code M125 Pause and Park.
+  */
+-//#define ADVANCED_PAUSE_FEATURE
++#define ADVANCED_PAUSE_FEATURE
+ #if ENABLED(ADVANCED_PAUSE_FEATURE)
+   #define PAUSE_PARK_RETRACT_FEEDRATE         60  // (mm/s) Initial retract feedrate.
+   #define PAUSE_PARK_RETRACT_LENGTH            2  // (mm) Initial retract.
+diff --git a/Marlin/src/core/boards.h b/Marlin/src/core/boards.h
+index 1942d38..c22688d 100644
+--- a/Marlin/src/core/boards.h
++++ b/Marlin/src/core/boards.h
+@@ -189,6 +189,7 @@
+ #define BOARD_PROTONEER_CNC_SHIELD_V3 1334  // Mega controller & Protoneer CNC Shield V3.00
+ #define BOARD_WEEDO_62A               1335  // WEEDO 62A board (TINA2, Monoprice Cadet, etc.)
+ #define BOARD_MIGHTYBOARD_REVG        1336  // Makerbot Mightyboard Revision G and H
++#define BOARD_THC601                  1337  // THC601 V1.1 (Alfawise U30 / TronHoo T300)
+ 
+ //
+ // ATmega1281, ATmega2561
+diff --git a/Marlin/src/inc/Conditionals-2-LCD.h b/Marlin/src/inc/Conditionals-2-LCD.h
+index 1679990..9285541 100644
+--- a/Marlin/src/inc/Conditionals-2-LCD.h
++++ b/Marlin/src/inc/Conditionals-2-LCD.h
+@@ -599,7 +599,7 @@
+ #endif
+ 
+ // Extensible UI serial touch screens. (See src/lcd/extui)
+-#if ANY(HAS_DGUS_LCD, MALYAN_LCD, ANYCUBIC_LCD_I3MEGA, ANYCUBIC_LCD_CHIRON, ANYCUBIC_LCD_KOBRA, NEXTION_TFT, ELEGOO_NEPTUNE_3_TFT, TOUCH_UI_FTDI_EVE, DWIN_LCD_PROUI, PANELDUE)
++#if ANY(HAS_DGUS_LCD, MALYAN_LCD, ANYCUBIC_LCD_I3MEGA, ANYCUBIC_LCD_CHIRON, ANYCUBIC_LCD_KOBRA, NEXTION_TFT, ELEGOO_NEPTUNE_3_TFT, TOUCH_UI_FTDI_EVE, DWIN_LCD_PROUI, PANELDUE, TRONHOO_DGUS_LCD)
+   #define IS_EXTUI 1 // Just for sanity check.
+   #define EXTENSIBLE_UI
+ #endif
+@@ -617,7 +617,7 @@
+ #endif
+ 
+ // Serial Controllers require LCD_SERIAL_PORT
+-#if ANY(IS_DWIN_MARLINUI, HAS_DWIN_E3V2, HAS_DGUS_LCD, MALYAN_LCD, ANYCUBIC_LCD_I3MEGA, ANYCUBIC_LCD_CHIRON, ANYCUBIC_LCD_KOBRA, NEXTION_TFT, ELEGOO_NEPTUNE_3_TFT, SOVOL_SV06_RTS, CREALITY_RTS, PANELDUE)
++#if ANY(IS_DWIN_MARLINUI, HAS_DWIN_E3V2, HAS_DGUS_LCD, MALYAN_LCD, ANYCUBIC_LCD_I3MEGA, ANYCUBIC_LCD_CHIRON, ANYCUBIC_LCD_KOBRA, NEXTION_TFT, ELEGOO_NEPTUNE_3_TFT, SOVOL_SV06_RTS, CREALITY_RTS, PANELDUE, TRONHOO_DGUS_LCD)
+   #define LCD_IS_SERIAL_HOST 1
+ #endif
+ 
+diff --git a/Marlin/src/pins/pins.h b/Marlin/src/pins/pins.h
+index 54f72b1..aedd96a 100644
+--- a/Marlin/src/pins/pins.h
++++ b/Marlin/src/pins/pins.h
+@@ -325,6 +325,8 @@
+   #include "mega/pins_WEEDO_62A.h"                  // ATmega2560                           env:mega2560
+ #elif MB(MIGHTYBOARD_REVG)
+   #include "mega/pins_MIGHTYBOARD_REVG.h"           // ATmega2560, ATmega1280               env:MightyBoard2560 env:MightyBoard1280 env:mega2560ext
++#elif MB(THC601)
++  #include "mega/pins_THC601.h"                      // ATmega2560                           env:mega2560
+ 
+ //
+ // ATmega1281, ATmega2561
+diff --git a/ini/features.ini b/ini/features.ini
+index eb7573e..3f521d4 100644
+--- a/ini/features.ini
++++ b/ini/features.ini
+@@ -226,6 +226,7 @@ DGUS_LCD_UI_CR10SPROV2                 = build_src_filter=+<src/lcd/extui/cr10sp
+ DGUS_LCD_UI_SERMOON_D1                 = build_src_filter=+<src/lcd/extui/sermoon_d1>
+ DGUS_LCD_UI_SERMOON_V1                 = build_src_filter=+<src/lcd/extui/sermoon_v1>
+ EXTUI_EXAMPLE                          = build_src_filter=+<src/lcd/extui/example>
++TRONHOO_DGUS_LCD                       = build_src_filter=+<src/lcd/extui/tronhoo>
+ TOUCH_UI_FTDI_EVE                      = build_src_filter=+<src/lcd/extui/ftdi_eve_touch_ui>
+ MALYAN_LCD                             = build_src_filter=+<src/lcd/extui/malyan>
+ NEXTION_TFT                            = build_src_filter=+<src/lcd/extui/nextion>
+diff --git a/Marlin/src/pins/mega/pins_THC601.h b/Marlin/src/pins/mega/pins_THC601.h
+new file mode 100644
+index 0000000..b417289
+--- /dev/null
++++ b/Marlin/src/pins/mega/pins_THC601.h
+@@ -0,0 +1,78 @@
++/**
++ * Marlin 3D Printer Firmware
++ * Copyright (c) 2020 MarlinFirmware [https://github.com/MarlinFirmware/Marlin]
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ */
++#pragma once
++
++/**
++ * THC601 V1.1 (Alfawise U30 / TronHoo T300) - ATmega2560 16 MHz
++ * Piny odczytane z oryginalnego firmware "Marlin T300 V1.2".
++ */
++
++#include "env_validate.h"
++
++#ifndef BOARD_INFO_NAME
++  #define BOARD_INFO_NAME "THC601 V1.1"
++#endif
++
++//
++// Limit Switches (+ filament runout)
++//
++#define X_MIN_PIN                             64  // PK2
++#define Y_MIN_PIN                             31  // PC6
++#define Z_MIN_PIN                             68  // PK6
++
++#ifndef FIL_RUNOUT_PIN
++  #define FIL_RUNOUT_PIN                      63  // PK1
++#endif
++
++//
++// Steppers
++//
++#define X_STEP_PIN                            58  // PF4
++#define X_DIR_PIN                             57  // PF3
++#define X_ENABLE_PIN                          56  // PF2
++
++#define Y_STEP_PIN                            33  // PC4
++#define Y_DIR_PIN                             34  // PC3
++#define Y_ENABLE_PIN                          32  // PC5
++
++#define Z_STEP_PIN                            60  // PF6
++#define Z_DIR_PIN                             61  // PF7
++#define Z_ENABLE_PIN                          59  // PF5
++
++#define E0_STEP_PIN                            2  // PE4
++#define E0_DIR_PIN                             5  // PE3
++#define E0_ENABLE_PIN                          3  // PE5
++
++//
++// Temperature Sensors (analog input numbers)
++//
++#define TEMP_0_PIN                             8  // A8  / PK0
++#define TEMP_BED_PIN                          15  // A15 / PK7
++
++//
++// Heaters / Fans
++//
++#define HEATER_0_PIN                           6  // PH3
++#define HEATER_BED_PIN                         4  // PG5
++#ifndef FAN0_PIN
++  #define FAN0_PIN                            12  // PB6
++#endif
++
++//
++// SD Card (hardware SPI)
++//
++#define SD_SS_PIN                             53
++#define SD_DETECT_PIN                         -1
++
++//
++// Niepewne - do weryfikacji na plycie:
++//
++//#define POWER_LOSS_PIN                       7  // PH4 - wejscie z pull-upem czytane przy starcie
++//#define PS_ON_PIN                           55  // PF1 - na liscie chronionych pinow oryginalu
+diff --git a/Marlin/src/lcd/extui/tronhoo/tronhoo_lcd.cpp b/Marlin/src/lcd/extui/tronhoo/tronhoo_lcd.cpp
+new file mode 100644
+index 0000000..7e9f505
+--- /dev/null
++++ b/Marlin/src/lcd/extui/tronhoo/tronhoo_lcd.cpp
+@@ -0,0 +1,517 @@
++/**
++ * Marlin 3D Printer Firmware
++ * Copyright (c) 2020 MarlinFirmware [https://github.com/MarlinFirmware/Marlin]
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ */
++
++/**
++ * TronHoo / Alfawise U30 (board THC601) DWIN DGUS II touch screen.
++ *
++ * The screen keeps its original TronHoo DGUS project. This module speaks the
++ * protocol of the original "Marlin T300 V1.2" firmware, reconstructed from a
++ * disassembly of that firmware and a capture of the serial line:
++ *
++ *   board -> screen : 5A A5 len 82 VPhi VPlo data...   (write VP, screen answers 4F 4B)
++ *   screen -> board : 5A A5 06 83 VPhi VPlo 01 00 key  (button press)
++ *
++ * See marlin_wsad/PROTOKOL_EKRANU.md for the VP map.
++ */
++
++#include "../../../inc/MarlinConfigPre.h"
++
++#if ALL(TRONHOO_DGUS_LCD, EXTENSIBLE_UI)
++
++#include "../ui_api.h"
++#include "../../../inc/MarlinConfig.h"
++#if ENABLED(PRINTCOUNTER)
++  #include "../../../module/printcounter.h"
++#endif
++
++namespace ExtUI {
++
++  // ---------------------------------------------------------------------------
++  // Pages of the original screen project
++  // ---------------------------------------------------------------------------
++  enum : uint8_t {
++    PG_MAIN = 0, PG_MOVE = 1, PG_FILES = 2, PG_FILAMENT = 3, PG_TEMP = 4,
++    PG_RECOVERY = 5, PG_SETTINGS = 6, PG_LEVEL = 7, PG_PRINT = 8, PG_STATS = 9,
++    PG_STOP_CONFIRM = 10, PG_NO_FILAMENT = 11, PG_PRINT_CONFIRM = 12,
++    PG_FINISHED = 13, PG_ADJUST = 14
++  };
++
++  // Button VPs (screen -> board)
++  enum : uint16_t {
++    KEY_MAIN = 0x1100, KEY_MOVE = 0x1140, KEY_TEMP = 0x1180, KEY_SETTINGS = 0x11B0,
++    KEY_LEVEL = 0x1200, KEY_FILAMENT = 0x1240, KEY_ABOUT = 0x1280, KEY_FILES = 0x1300,
++    KEY_PRINT_CONFIRM = 0x1400, KEY_STOP_CONFIRM = 0x1440, KEY_PAUSE_MENU = 0x1480,
++    KEY_14B0 = 0x14B0, KEY_PRINTING = 0x1500, KEY_ADJUST = 0x1600, KEY_RECOVERY = 0x1700
++  };
++
++  // Data VPs (board -> screen)
++  enum : uint16_t {
++    VP_PAGE = 0x0084, VP_POS = 0x1150, VP_TEMP = 0x1190, VP_FILAMENT = 0x1250,
++    VP_FILE_PAGE = 0x1310, VP_FILE0 = 0x1320, VP_FILE_STRIDE = 0x30,
++    VP_PRINT_TEMP = 0x1510, VP_PRINT_FAN = 0x1514, VP_PRINT_MINSEC = 0x1517,
++    VP_PRINT_TIME = 0x1540, VP_PRINT_STATUS = 0x1580, VP_PRINT_FILE = 0x15C0,
++    VP_ADJUST = 0x1620, VP_PROGRESS_BAR = 0x1700, VP_PAUSE_ICON = 0x2000,
++    VP_STATS = 0x12D0,
++    // About page text fields (found by probing, 2026-12-13); 0x12B0 = screen firmware, left to the screen
++    VP_ABOUT_MODEL = 0x1290, VP_ABOUT_SIZE = 0x12A0, VP_ABOUT_BOARD_FW = 0x12C0, ABOUT_WIDTH = 30
++  };
++
++  static constexpr uint8_t TEXT_WIDTH = 25;
++  static constexpr uint8_t FILES_PER_PAGE = 4;
++
++  static uint8_t  cur_page = PG_MAIN;
++  static uint8_t  move_step = 10;          // 100 / 10 / 1  ->  10 / 1 / 0.1 mm
++  static uint8_t  temp_step = 10;          // 1 or 10
++  static uint8_t  filament_mode = 0;       // 0 off, 1 load, 2 unload
++  static uint16_t file_offset = 0;
++  static uint8_t  file_sel = 0;            // 1..4, 0 = none
++  static char     print_name[TEXT_WIDTH + 1] = "";
++  static millis_t next_refresh = 0;
++
++  // ---------------------------------------------------------------------------
++  // Transmit
++  // ---------------------------------------------------------------------------
++  static void tx(const uint8_t b) { LCD_SERIAL.write(b); }
++
++  static void txHeader(const uint8_t len, const uint16_t vp) {
++    tx(0x5A); tx(0xA5); tx(len); tx(0x82); tx(vp >> 8); tx(vp & 0xFF);
++  }
++
++  static void writeWords(const uint16_t vp, const int16_t *w, const uint8_t n) {
++    txHeader(3 + 2 * n, vp);
++    for (uint8_t i = 0; i < n; ++i) { tx(uint16_t(w[i]) >> 8); tx(uint16_t(w[i]) & 0xFF); }
++  }
++
++  static void writeWord(const uint16_t vp, const int16_t w) { writeWords(vp, &w, 1); }
++
++  // Write text padded with spaces to 'width' characters (25 for names/status,
++  // exact length for short fields such as the print time "hh:mm").
++  static void writeText(const uint16_t vp, const char *s, const uint8_t width=TEXT_WIDTH) {
++    txHeader(3 + width, vp);
++    const size_t len = s ? strlen(s) : 0;
++    for (uint8_t i = 0; i < width; ++i) tx(i < len ? s[i] : ' ');
++  }
++
++  static void writeText_P(const uint16_t vp, PGM_P s, const uint8_t width=TEXT_WIDTH) {
++    char buf[32];
++    const uint8_t n = width < sizeof(buf) - 1 ? width : sizeof(buf) - 1;
++    strncpy_P(buf, s, n); buf[n] = '\0';
++    writeText(vp, buf, width);
++  }
++
++  static int16_t temp(const heater_t h)   { return int16_t(getActualTemp_celsius(h)); }
++  static int16_t target(const heater_t h) { return int16_t(getTargetTemp_celsius(h)); }
++  static int16_t fan255() { return int16_t((getTargetFan_percent(FAN0) * 255 + 50) / 100); }
++
++  // ---------------------------------------------------------------------------
++  // Page content
++  // ---------------------------------------------------------------------------
++  static void sendPosition() {
++    const int16_t w[] = {
++      int16_t(getAxisPosition_mm(X) * 10), int16_t(getAxisPosition_mm(Y) * 10),
++      int16_t(getAxisPosition_mm(Z) * 10), int16_t(move_step)
++    };
++    writeWords(VP_POS, w, COUNT(w));
++  }
++
++  static void sendTemps() {
++    const int16_t w[] = { temp(H0), target(H0), temp(BED), target(BED), int16_t(temp_step) };
++    writeWords(VP_TEMP, w, COUNT(w));
++  }
++
++  static void sendFilament() {
++    const int16_t w[] = { temp(H0), target(H0), int16_t(temp_step) };
++    writeWords(VP_FILAMENT, w, COUNT(w));
++  }
++
++  static void sendAdjust() {
++    const int16_t w[] = { temp(H0), target(H0), temp(BED), target(BED), fan255(),
++                          int16_t(getFeedrate_percent()), int16_t(temp_step) };
++    writeWords(VP_ADJUST, w, COUNT(w));
++  }
++
++  static void sendFileList() {
++    #if HAS_MEDIA
++      FileList files;
++      const uint16_t count = isMediaMounted() ? files.count() : 0;
++      const int16_t pg[] = { int16_t(file_offset / FILES_PER_PAGE + 1),
++                             int16_t((count + FILES_PER_PAGE - 1) / FILES_PER_PAGE) };
++      writeWords(VP_FILE_PAGE, pg, COUNT(pg));
++      for (uint8_t i = 0; i < FILES_PER_PAGE; ++i) {
++        const uint16_t vp = VP_FILE0 + i * VP_FILE_STRIDE;
++        if (file_offset + i < count && files.seek(file_offset + i))
++          writeText(vp, files.filename());
++        else
++          writeText(vp, "");
++        // Text colour of the entry (SP pointer): highlight the selected one
++        writeWord(0x8003 + ((i + 1) << 8), file_sel == i + 1 ? int16_t(0xF800) : int16_t(0xFFFF));
++      }
++    #endif
++  }
++
++  static void sendPrintScreen() {
++    const int16_t t[] = { temp(H0), target(H0), temp(BED), target(BED) };
++    writeWords(VP_PRINT_TEMP, t, COUNT(t));
++    const uint8_t pct = getProgress_percent();
++    const int16_t f[] = { fan255(), int16_t(getAxisPosition_mm(Z) * 10), int16_t(pct) };
++    writeWords(VP_PRINT_FAN, f, COUNT(f));        // 0x1514 fan, 0x1515 Z*10, 0x1516 progress %
++
++    const uint32_t s = getProgress_seconds_elapsed();
++    // Remaining time: M73 R from the slicer/host if given, else estimated from progress
++    const uint32_t left_min = TERN(SHOW_REMAINING_TIME, getProgress_seconds_remaining(),
++                                   pct ? (s * (100 - pct) / pct) : 0) / 60;
++    const int16_t rem[] = { int16_t(left_min / 60), int16_t(left_min % 60) };
++    writeWords(VP_PRINT_MINSEC, rem, COUNT(rem)); // 0x1517 remaining hours, 0x1518 minutes
++    char buf[TEXT_WIDTH + 1];
++    const uint16_t h = s / 3600, m = (s / 60) % 60;
++    sprintf_P(buf, PSTR("%02u:%02u"), h, m);
++    writeText(VP_PRINT_TIME, buf, 5);             // exactly "hh:mm" like the original
++
++    writeText_P(VP_PRINT_STATUS, isPrintingPaused() ? PSTR("Pause print...") : PSTR("Printing...  "));
++    writeText(VP_PRINT_FILE, print_name);
++    writeWord(VP_PAUSE_ICON, isPrintingPaused() ? 0 : 1);
++
++    // Progress bar: DGUS basic graphics, filled rectangle (21,229)-(x,251)
++    // Never send a zero-width rectangle (x1 == x0 at 0 %): the DGUS screen may hang on it.
++    const int16_t x1 = _MAX(int16_t(23), int16_t(21 + int16_t(pct) * 240 / 100));
++    const int16_t bar[] = { 0x0004, 0x0001, 21, 229, x1, 251, int16_t(0x6DFF), int16_t(0xFF00) };
++    writeWords(VP_PROGRESS_BAR, bar, COUNT(bar));
++  }
++
++  static void sendStats() {
++    char buf[ABOUT_WIDTH + 1];
++    writeText_P(VP_ABOUT_MODEL, PSTR(CUSTOM_MACHINE_NAME), ABOUT_WIDTH);
++    sprintf_P(buf, PSTR("%d*%d*%dmm"), int(X_BED_SIZE), int(Y_BED_SIZE), int(Z_MAX_POS));
++    writeText(VP_ABOUT_SIZE, buf, ABOUT_WIDTH);
++    writeText_P(VP_ABOUT_BOARD_FW, PSTR("Marlin " SHORT_BUILD_VERSION), ABOUT_WIDTH);
++    // "Total printing Time": accumulated print time (PRINTCOUNTER), else uptime
++    const uint32_t s = TERN(PRINTCOUNTER, print_job_timer.getStats().printTime, millis() / 1000UL);
++    sprintf_P(buf, PSTR("%luh %lum  "), (unsigned long)(s / 3600), (unsigned long)((s / 60) % 60));
++    writeText(VP_STATS, buf, strlen(buf));
++  }
++
++  static void refreshPage() {
++    switch (cur_page) {
++      case PG_MOVE:     sendPosition(); break;
++      case PG_FILAMENT: sendFilament(); break;
++      case PG_TEMP:     sendTemps();    break;
++      case PG_PRINT:    sendPrintScreen(); break;
++      case PG_ADJUST:   sendAdjust();   break;
++      default: break;
++    }
++  }
++
++  static void gotoPage(const uint8_t p) {
++    cur_page = p;
++    txHeader(7, VP_PAGE); tx(0x5A); tx(0x01); tx(0x00); tx(p);
++    switch (p) {
++      case PG_FILES: sendFileList(); break;
++      case PG_STATS: sendStats();    break;
++      default:       refreshPage();  break;
++    }
++  }
++
++  // ---------------------------------------------------------------------------
++  // Helpers for buttons
++  // ---------------------------------------------------------------------------
++  static void setHotend(int16_t t) { setTargetTemp_celsius(constrain(t, 0, 260), H0); }
++  static void setBed(int16_t t, const int16_t mx) { setTargetTemp_celsius(constrain(t, 0, mx), BED); }
++
++  static bool idleForCommands() { return !isPrinting() && !commandsInQueue(); }
++
++  static void jog(const char axis, const bool positive) {
++    if (!idleForCommands()) return;
++    static char cmd[40];
++    const char *dist = move_step >= 100 ? "10" : move_step >= 10 ? "1" : "0.1";
++    sprintf_P(cmd, PSTR("G91\nG0 F2000 %c%s%s\nG90"), axis, positive ? "" : "-", dist);
++    injectCommands(cmd);
++  }
++
++  static void levelPoint(PGM_P xy) {
++    if (!idleForCommands()) return;
++    static char cmd[64];
++    sprintf_P(cmd, PSTR("%sG1 F500 Z10\nG1 F2000 %S\nG1 F500 Z0"),
++      isPositionKnown() ? "" : "G28\n", xy);
++    injectCommands(cmd);
++  }
++
++  static bool hotEnoughToExtrude() {
++    return target(H0) >= 170 && getActualTemp_celsius(H0) >= 170;
++  }
++
++  // ---------------------------------------------------------------------------
++  // Buttons
++  // ---------------------------------------------------------------------------
++  static void handleKey(const uint16_t vp, const uint16_t key) {
++    switch (vp) {
++
++      case KEY_MAIN:
++        switch (key) {
++          case 1: gotoPage(PG_MOVE); break;
++          case 2: file_offset = 0; file_sel = 0; gotoPage(PG_FILES); break;
++          case 3: gotoPage(PG_FILAMENT); break;
++          case 4: gotoPage(PG_TEMP); break;
++          case 5: if (isPrinting()) gotoPage(PG_PRINT); break;
++          case 6: gotoPage(PG_SETTINGS); break;
++        }
++        break;
++
++      case KEY_MOVE:
++        switch (key) {
++          case 1:  gotoPage(PG_MAIN); break;
++          case 2:  if (idleForCommands()) injectCommands_P(PSTR("G28 X")); break;
++          case 3:  if (idleForCommands()) injectCommands_P(PSTR("G28 Y")); break;
++          case 4:  if (idleForCommands()) injectCommands_P(PSTR("G28")); break;
++          case 5:  if (idleForCommands()) injectCommands_P(PSTR("G28 Z")); break;
++          case 6:  jog('X', false); break;
++          case 7:  jog('X', true);  break;
++          case 8:  jog('Y', true);  break;
++          case 9:  jog('Y', false); break;
++          case 10: jog('Z', true);  break;
++          case 11: jog('Z', false); break;
++          case 12: if (idleForCommands()) injectCommands_P(PSTR("M84")); break;
++          case 13: move_step = move_step >= 100 ? 1 : move_step * 10; sendPosition(); break;
++        }
++        break;
++
++      case KEY_TEMP:
++        switch (key) {
++          case 1: setHotend(target(H0) - temp_step); break;
++          case 2: setHotend(target(H0) + temp_step); break;
++          case 3: temp_step = temp_step == 10 ? 1 : 10; break;
++          case 4: setBed(target(BED) - temp_step, 115); break;
++          case 5: setBed(target(BED) + temp_step, 115); break;
++          case 6: setHotend(200); setBed(60, 115); break;   // PLA
++          case 7: setHotend(230); setBed(80, 115); break;   // ABS
++          case 8: setHotend(210); setBed(50, 115); break;
++          case 9: gotoPage(PG_MAIN); return;
++        }
++        sendTemps();
++        break;
++
++      case KEY_SETTINGS:
++        switch (key) {
++          case 1: gotoPage(PG_LEVEL); break;
++          case 2: gotoPage(PG_STATS); break;
++          case 3: gotoPage(PG_MAIN);  break;
++        }
++        break;
++
++      case KEY_LEVEL:
++        switch (key) {
++          case 1: levelPoint(PSTR("X20 Y200"));  break;
++          case 2: levelPoint(PSTR("X200 Y200")); break;
++          case 3: levelPoint(PSTR("X200 Y20"));  break;
++          case 4: levelPoint(PSTR("X20 Y20"));   break;
++          case 5: levelPoint(PSTR("X110 Y110")); break;
++          case 6: if (idleForCommands()) injectCommands_P(PSTR("M84 XY")); break;
++          case 7: gotoPage(PG_SETTINGS); break;
++        }
++        break;
++
++      case KEY_FILAMENT:
++        switch (key) {
++          case 1: setHotend(target(H0) < 180 ? 180 : target(H0) + temp_step); break;
++          case 2: if (hotEnoughToExtrude()) filament_mode = 1; break;
++          case 3: temp_step = temp_step == 10 ? 1 : 10; break;
++          case 4: setHotend(target(H0) < 180 ? 0 : target(H0) - temp_step); break;
++          case 5: if (hotEnoughToExtrude()) filament_mode = 2; break;
++          case 6: filament_mode = 0; break;
++          case 7: filament_mode = 0; gotoPage(isPrinting() ? PG_PRINT : PG_MAIN); return;
++        }
++        sendFilament();
++        break;
++
++      case KEY_ABOUT:
++        gotoPage(PG_SETTINGS);
++        break;
++
++      case KEY_FILES:
++        switch (key) {
++          case 1: case 2: case 3: case 4: file_sel = key; sendFileList(); break;
++          case 5: if (file_offset >= FILES_PER_PAGE) { file_offset -= FILES_PER_PAGE; file_sel = 0; sendFileList(); } break;
++          case 6:
++            #if HAS_MEDIA
++            { FileList files;
++              if (file_offset + FILES_PER_PAGE < files.count()) { file_offset += FILES_PER_PAGE; file_sel = 0; sendFileList(); } }
++            #endif
++            break;
++          case 7: if (file_sel) gotoPage(PG_PRINT_CONFIRM); break;
++          case 8: gotoPage(PG_MAIN); break;
++        }
++        break;
++
++      case KEY_PRINT_CONFIRM:
++        if (key == 1) gotoPage(PG_FILES);
++        else if (key == 2) {
++          #if HAS_MEDIA
++            FileList files;
++            if (file_sel && files.seek(file_offset + file_sel - 1) && !files.isDir()) {
++              strncpy(print_name, files.filename(), TEXT_WIDTH); print_name[TEXT_WIDTH] = '\0';
++              printFile(files.shortFilename());
++              gotoPage(PG_PRINT);
++            }
++          #endif
++        }
++        break;
++
++      case KEY_STOP_CONFIRM:
++        if (key == 1) gotoPage(PG_PRINT);
++        else if (key == 2) { stopPrint(); gotoPage(PG_MAIN); }
++        break;
++
++      case KEY_PAUSE_MENU:   // page 11 "No filament, change?": 2 = Yes -> filament page, 1 = No -> print page
++        if (key == 2) gotoPage(PG_FILAMENT);
++        else if (key == 1) gotoPage(PG_PRINT);
++        break;
++
++      case KEY_14B0:         // page 13 "Finish job printing": OK -> file list
++        file_offset = 0; file_sel = 0;
++        gotoPage(PG_FILES);
++        break;
++
++      case KEY_PRINTING:
++        switch (key) {
++          case 1:
++            if (awaitingUserConfirm()) setUserConfirmed();       // e.g. filament change: "continue"
++            else if (isPrintingPaused()) resumePrint();
++            else pausePrint();
++            sendPrintScreen();
++            break;
++          case 2: gotoPage(PG_STOP_CONFIRM); break;
++          case 3: gotoPage(PG_ADJUST); break;
++        }
++        break;
++
++      case KEY_ADJUST:
++        switch (key) {
++          case 1:  setHotend(target(H0) + temp_step); break;
++          case 2:  setHotend(target(H0) - temp_step); break;
++          case 3:  setBed(target(BED) + temp_step, 100); break;
++          case 4:  setBed(target(BED) - temp_step, 100); break;
++          case 5:  setTargetFan_percent(constrain(fan255() + temp_step, 0, 255) * 100.0f / 255, FAN0); break;
++          case 6:  setTargetFan_percent(constrain(fan255() - temp_step, 0, 255) * 100.0f / 255, FAN0); break;
++          case 7:  setFeedrate_percent(constrain(int16_t(getFeedrate_percent()) + temp_step, 10, 999)); break;
++          case 8:  setFeedrate_percent(constrain(int16_t(getFeedrate_percent()) - temp_step, 10, 999)); break;
++          case 9:  temp_step = temp_step == 10 ? 1 : 10; break;
++          case 10: gotoPage(PG_PRINT); return;
++        }
++        sendAdjust();
++        break;
++
++      case KEY_RECOVERY:   // power-loss recovery is not enabled: just leave the page
++        gotoPage(PG_MAIN);
++        break;
++    }
++  }
++
++  // ---------------------------------------------------------------------------
++  // Receive
++  // ---------------------------------------------------------------------------
++  static void pollSerial() {
++    static uint8_t state = 0, len = 0, pos = 0, buf[16];
++    while (LCD_SERIAL.available()) {
++      const uint8_t c = LCD_SERIAL.read();
++      switch (state) {
++        case 0: if (c == 0x5A) state = 1; break;
++        case 1: state = (c == 0xA5) ? 2 : (c == 0x5A ? 1 : 0); break;
++        case 2:
++          if (c == 0 || c > sizeof(buf)) { state = 0; break; }
++          len = c; pos = 0; state = 3; break;
++        case 3:
++          buf[pos++] = c;
++          if (pos == len) {
++            state = 0;
++            // 83 VPhi VPlo nwords dataHi dataLo
++            if (buf[0] == 0x83 && len >= 6)
++              handleKey((uint16_t(buf[1]) << 8) | buf[2], (uint16_t(buf[4]) << 8) | buf[5]);
++          }
++          break;
++      }
++    }
++  }
++
++  // ---------------------------------------------------------------------------
++  // ExtUI events
++  // ---------------------------------------------------------------------------
++  void onStartup() {
++    LCD_SERIAL.begin(LCD_BAUDRATE);
++    gotoPage(PG_MAIN);
++  }
++
++  void onIdle() {
++    pollSerial();
++
++    if (filament_mode && !isMoving()) {
++      if (hotEnoughToExtrude())
++        setAxisPosition_mm(getAxisPosition_mm(E0) + (filament_mode == 1 ? 10 : -10), E0, filament_mode == 1 ? 5 : 10);
++      else
++        filament_mode = 0;
++    }
++
++    const millis_t ms = millis();
++    if (ELAPSED(ms, next_refresh)) {
++      next_refresh = ms + 1000;
++      refreshPage();
++    }
++  }
++
++  void onPrintTimerStarted() {
++    if (!print_name[0]) strcpy_P(print_name, PSTR("USB"));
++    if (cur_page != PG_PRINT && cur_page != PG_ADJUST) gotoPage(PG_PRINT);
++  }
++  void onPrintTimerPaused() { if (cur_page == PG_PRINT) sendPrintScreen(); }
++  void onPrintTimerStopped() {}
++  void onPrintDone() {
++    print_name[0] = '\0';
++    // Called only when an SD print completes normally (M1001); a stopped print does not get here.
++    gotoPage(PG_FINISHED);
++  }
++
++  void onMediaMounted() { if (cur_page == PG_FILES) { file_offset = 0; file_sel = 0; sendFileList(); } }
++  void onMediaRemoved() { if (cur_page == PG_FILES) { file_offset = 0; file_sel = 0; sendFileList(); } }
++
++  // Runout is reported before M600 runs: show the "No filament" dialog (page 11).
++  void onFilamentRunout(const extruder_t) { if (isPrinting()) gotoPage(PG_NO_FILAMENT); }
++
++  void onPrinterKilled(FSTR_P const, FSTR_P const) {}
++
++  // Protocol probing over USB:
++  //   M117 VP12E0 TEXT  -> write "TEXT" to VP 0x12E0
++  //   M117 PG9          -> switch the screen to page 9
++  static int16_t parseHex4(const char *s) {
++    int16_t v = 0;
++    for (uint8_t i = 0; i < 4; ++i) {
++      const char c = s[i];
++      const int8_t d = (c >= '0' && c <= '9') ? c - '0' : (c >= 'A' && c <= 'F') ? c - 'A' + 10 : (c >= 'a' && c <= 'f') ? c - 'a' + 10 : -1;
++      if (d < 0) return -1;
++      v = (v << 4) | d;
++    }
++    return v;
++  }
++  void onStatusChanged(const char * const msg) {
++    if (!msg) return;
++    if (msg[0] == 'V' && msg[1] == 'P') {
++      const int16_t vp = parseHex4(msg + 2);
++      if (vp >= 0 && msg[6] == ' ') writeText(uint16_t(vp), msg + 7, strlen(msg + 7));
++    }
++    else if (msg[0] == 'P' && msg[1] == 'G' && msg[2] >= '0' && msg[2] <= '9')
++      gotoPage(uint8_t(atoi(msg + 2)));
++  }
++
++  // Pause/filament-change prompts: show the print page; its pause/resume button confirms.
++  // Keep the runout dialog / filament page open while M600 waits; otherwise show the print page.
++  void onUserConfirmRequired(const char * const) {
++    if (isPrinting() && cur_page != PG_NO_FILAMENT && cur_page != PG_FILAMENT) gotoPage(PG_PRINT);
++  }
++
++} // namespace ExtUI
++
++#endif // TRONHOO_DGUS_LCD
