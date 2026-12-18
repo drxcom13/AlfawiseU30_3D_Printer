@@ -4,7 +4,7 @@ Płyta **THC601_V1.1** (ATmega2560, 16 MHz, bez bootloadera). Na płycie działa
 modułem ekranu `TRONHOO_DGUS_LCD`, który obsługuje oryginalny ekran DWIN DGUS II na USART2 przy 115200 bodów.
 Protokół ekranu odtworzono z disasemblacji oryginalnego firmware i z podsłuchu UART.
 
-Stan na 2026-12-13 (sekcja „Stan i zadania na później” na końcu).
+Stan na 2026-12-18 (sekcja „Stan i zadania na później” na końcu).
 
 ## Zawartość repozytorium
 
@@ -120,10 +120,9 @@ Fuse'y nie są zmieniane.
 ## Stan i zadania na później
 
 - **2026-12-13, 22:58:** kostka 20 mm (PLA 205/60 °C) wydrukowana przez USB. Nie jest jeszcze zmierzona: wymiary X, Y i Z powinny wynosić 20,0 mm.
-- **Wsad z `M73` jest zbudowany, ale wgranie nie jest potwierdzone.** Trzy próby skończyły się błędem weryfikacji IPE:
-  `[ Pgm ] at 0x2f000, expected 0x000000ff, got 0x000000f0`, także przy niższej prędkości.
-  Po pierwszej próbie płyta działała, a `M73` dał `ok`, ale potem zniknęły porty COM24, COM22 i COM17.
-  Do zrobienia: sprawdzić kable i hub USB, wgrać wsad ponownie, potem `M502`, `M500` i `M503`, a na koniec sprawdzić `M73 P50 R10` na ekranie.
+- **Wsad z `M73` jest wgrany i działa** (potwierdzone 2026-12-18): procent i pozostały czas są widoczne na ekranie przy druku przez USB.
+  Przy wcześniejszych próbach IPE zgłaszał błąd weryfikacji `[ Pgm ] at 0x2f000, expected 0x000000ff, got 0x000000f0`.
+  Jeśli się powtórzy, sprawdź kable i hub USB i wgraj ponownie.
 - **Czujnik BLTouch (planowany):**
   - czarny i biały przewód w miejsce krańcówki Z (sygnał PK6/D68);
   - brązowy (GND), czerwony (5 V) i pomarańczowy (serwo) do wolnego złącza z 5 V. Kandydat na pin serwa to PH4/D7, ale trzeba to sprawdzić na płycie.
