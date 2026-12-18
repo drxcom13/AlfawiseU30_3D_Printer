@@ -117,6 +117,18 @@ Fuse'y nie są zmieniane.
 - **Kostka kalibracyjna:** `python -I kostka_gcode.py kostka_20mm.gcode 205 60` (dysza i stół w °C), druk około 23 minut.
 - **Zdalnie (Raspberry Pi):** OctoPi z prędkością 115200. W *GCODE Scripts* dodaj `M75` przed drukiem i `M77` po druku lub anulowaniu, a do postępu na ekranie wtyczkę wysyłającą `M73`. Dostęp spoza domu najlepiej przez Tailscale lub OctoEverywhere, bez otwierania portów.
 
+## OrcaSlicer (folder `orca\`)
+
+Profile: drukarka `Alfawise U30 Marlin 0.4 nozzle`, filament `Alfawise U30 PLA`, proces `0.20mm Standard @Alfawise U30`.
+Import: *File -> Import -> Import Configs* albo kopia do `%APPDATA%\OrcaSlicer\user\default\{machine,filament,process}`.
+
+- Limity ruchu (1000/1000/50/5000 mm/s², 200/200/10/50 mm/s, JD 0,013) i pole 220x220x250 pochodza z `Configuration.h`. Orka i tak wpisuje je na poczatku G-code (`M201/M203/M205`), wartosci sa zgodne z firmware.
+- Start i koniec G-code oraz predkosci (sciana zewnetrzna 20, wewnetrzna i wypelnienie 40, przemieszczenia 60 mm/s) dopasowane do wbudowanego profilu Cury `alfawise_u30`. Retrakcja 5 mm / 45 mm/s.
+- G-code zawiera `M73` (procent i czas na ekranie) i luki `G2/G3` (`ARC_SUPPORT`).
+- OctoPrint: `print_host = octopi.local`, typ OctoPrint. **Klucza API nie ma w repozytorium**, wpisz go w Orce w ustawieniach hosta drukarki.
+- Kostka 20 mm (205/60 C): X 20,25, Y 20,25, Z 20,00 mm. Z tego `xy_contour_compensation = -0,125` w procesie. Do sprawdzenia druga kostka.
+- Ekran przechodzi na strone druku dopiero po starcie licznika (`PRINTJOB_TIMER_AUTOSTART` wylaczone), wiec przy druku z OctoPrint potrzebne sa skrypty `M75` (przed) i `M77` (po / anulowanie). `M73 P50 R10` odpowiada `ok`.
+
 ## Stan i zadania na później
 
 - **2026-12-13, 22:58:** kostka 20 mm (PLA 205/60 °C) wydrukowana przez USB. Nie jest jeszcze zmierzona: wymiary X, Y i Z powinny wynosić 20,0 mm.
