@@ -1,0 +1,119 @@
+{
+    "type": "filament",
+    "name": "ROSA3D TPU @Alfawise U30",
+    "from": "User",
+    "instantiation": "true",
+    "version": "2.3.1.0",
+    "inherits": "",
+    "filament_type": [
+        "TPU"
+    ],
+    "filament_vendor": [
+        "ROSA3D"
+    ],
+    "filament_diameter": [
+        "1.75"
+    ],
+    "filament_density": [
+        "1.21"
+    ],
+    "filament_cost": [
+        "110"
+    ],
+    "filament_flow_ratio": [
+        "1.0"
+    ],
+    "filament_max_volumetric_speed": [
+        "3"
+    ],
+    "nozzle_temperature": [
+        "225"
+    ],
+    "nozzle_temperature_initial_layer": [
+        "230"
+    ],
+    "nozzle_temperature_range_low": [
+        "210"
+    ],
+    "nozzle_temperature_range_high": [
+        "240"
+    ],
+    "hot_plate_temp": [
+        "55"
+    ],
+    "hot_plate_temp_initial_layer": [
+        "55"
+    ],
+    "cool_plate_temp": [
+        "55"
+    ],
+    "cool_plate_temp_initial_layer": [
+        "55"
+    ],
+    "textured_plate_temp": [
+        "55"
+    ],
+    "textured_plate_temp_initial_layer": [
+        "55"
+    ],
+    "eng_plate_temp": [
+        "55"
+    ],
+    "eng_plate_temp_initial_layer": [
+        "55"
+    ],
+    "fan_min_speed": [
+        "50"
+    ],
+    "fan_max_speed": [
+        "100"
+    ],
+    "overhang_fan_speed": [
+        "100"
+    ],
+    "overhang_fan_threshold": [
+        "50%"
+    ],
+    "close_fan_the_first_x_layers": [
+        "2"
+    ],
+    "full_fan_speed_layer": [
+        "3"
+    ],
+    "fan_cooling_layer_time": [
+        "100"
+    ],
+    "slow_down_for_layer_cooling": [
+        "1"
+    ],
+    "slow_down_layer_time": [
+        "6"
+    ],
+    "slow_down_min_speed": [
+        "10"
+    ],
+    "reduce_fan_stop_start_freq": [
+        "1"
+    ],
+    "filament_retraction_length": [
+        "2"
+    ],
+    "filament_retraction_speed": [
+        "25"
+    ],
+    "filament_start_gcode": [
+        "; filament start"
+    ],
+    "filament_end_gcode": [
+        "; filament end"
+    ],
+    "filament_deretraction_speed": [
+        "25"
+    ],
+    "filament_z_hop": [
+        "0"
+    ],
+    "compatible_printers": [
+        "Alfawise U30 Marlin 0.4 nozzle"
+    ]
+}
