@@ -27,7 +27,7 @@ Stan na 2026-12-18 (sekcja „Stan i zadania na później” na końcu).
 | `marlin_wsad\drukuj_usb.ps1` | druk pliku G-code przez USB |
 | `marlin_wsad\podsluch.ps1`, `podsluch\` | podsłuch transmisji płyta ↔ ekran i nagrania z oryginalnego firmware |
 | `marlin_wsad\INSTRUKCJA.md` | starsza instrukcja z pierwszego wgrania (część ustawień nieaktualna) |
-| `orca\` | profile OrcaSlicer (drukarka, proces 0,20 mm, PLA) i przykładowy G-code kostki |
+| `orca\` | profile OrcaSlicer: drukarka, filamenty ROSA3D (PLA, PETG, ABS, TPU), procesy 0,20 mm (standard, ABS, TPU), przykładowy G-code kostki |
 | `pins_THC601.h`, `piny_THC601_V1.1.txt` | przypisanie pinów odczytane z oryginalnego firmware |
 
 Kopia oryginalnego firmware producenta (flash, EEPROM, fuse'y) nie jest publikowana.
@@ -119,8 +119,11 @@ Fuse'y nie są zmieniane.
 
 ## OrcaSlicer (folder `orca\`)
 
-Profile: drukarka `Alfawise U30 Marlin 0.4 nozzle`, filament `Alfawise U30 PLA`, proces `0.20mm Standard @Alfawise U30`.
-Import: *File -> Import -> Import Configs* albo kopia do `%APPDATA%\OrcaSlicer\user\default\{machine,filament,process}`.
+Profile: drukarka `Alfawise U30 Marlin 0.4 nozzle`; filamenty `Alfawise U30 PLA` (ogolny) i `ROSA3D PLA/PETG/ABS/TPU @Alfawise U30`; procesy `0.20mm Standard`, `0.20mm ABS`, `0.20mm TPU` (wszystkie `@Alfawise U30`).
+Procesy nie sa powiazane z filamentem automatycznie: do ABS wybierz proces ABS, do TPU proces TPU, do PLA i PETG standardowy.
+
+Import na innym komputerze (Orka 2.5.x): *File -> Import -> Import Configs* i zaznacz wszystkie `.json` z `orca\` (bez `kostka20_orca.gcode`), albo zamknij Orke i skopiuj pliki do `%APPDATA%\OrcaSlicer\user\default\`:
+`machine\` (drukarka), `filament\` (`*PLA*.json`, `ROSA3D*.json`), `process\` (`0.20mm*.json`).
 
 - Limity ruchu (1000/1000/50/5000 mm/s², 200/200/10/50 mm/s, JD 0,013) i pole 220x220x250 pochodza z `Configuration.h`. Orka i tak wpisuje je na poczatku G-code (`M201/M203/M205`), wartosci sa zgodne z firmware.
 - Start i koniec G-code oraz predkosci (sciana zewnetrzna 20, wewnetrzna i wypelnienie 40, przemieszczenia 60 mm/s) dopasowane do wbudowanego profilu Cury `alfawise_u30`. Retrakcja 5 mm / 45 mm/s.
@@ -132,7 +135,9 @@ Import: *File -> Import -> Import Configs* albo kopia do `%APPDATA%\OrcaSlicer\u
 
 ## Stan i zadania na później
 
-- **2026-12-13, 22:58:** kostka 20 mm (PLA 205/60 °C) wydrukowana przez USB. Nie jest jeszcze zmierzona: wymiary X, Y i Z powinny wynosić 20,0 mm.
+- **Kostka 20 mm (PLA):** po wydruku z OctoPrint zmierzona: X 20,25, Y 20,25, Z 20,00 mm. W procesie jest teraz `xy_contour_compensation = -0,125`; do zrobienia druga kostka i pomiar w połowie wysokości (bez stopy słonia).
+- **Do zrobienia przed ABS:** nowy PID stołu dla 100 °C (`M303 E-1 S100 C8`, potem `M500`). TPU przez Bowdena drukuj wolno (15-20 mm/s).
+- **Ekran przy druku z OctoPrint:** potrzebne `M75` przed i `M77` po druku (skrypty OctoPrint), inaczej ekran nie przechodzi na stronę druku.
 - **Wsad z `M73` jest wgrany i działa** (potwierdzone 2026-12-18): procent i pozostały czas są widoczne na ekranie przy druku przez USB.
   Przy wcześniejszych próbach IPE zgłaszał błąd weryfikacji `[ Pgm ] at 0x2f000, expected 0x000000ff, got 0x000000f0`.
   Jeśli się powtórzy, sprawdź kable i hub USB i wgraj ponownie.
