@@ -130,7 +130,7 @@ Import na innym komputerze (Orka 2.5.x): *File -> Import -> Import Configs* i za
 - G-code zawiera `M73` (procent i czas na ekranie) i luki `G2/G3` (`ARC_SUPPORT`).
 - OctoPrint: `print_host = octopi.local`, typ OctoPrint. **Klucza API nie ma w repozytorium**, wpisz go w Orce w ustawieniach hosta drukarki.
 - Kostka 20 mm (205/60 C): X 20,25, Y 20,25, Z 20,00 mm. Z tego `xy_contour_compensation = -0,125` w procesie. Do sprawdzenia druga kostka.
-- Filamenty ROSA3D (`ROSA3D PLA/PETG/ABS/TPU @Alfawise U30`) i procesy `0.20mm ABS` (brim 8 mm) oraz `0.20mm TPU` (15-20 mm/s). Temperatury: PLA 210/60, PETG 235/70, ABS 240/100 (wymaga nowego PID stolu: `M303 E-1 S100 C8`), TPU 225/55. Wartosci startowe, do potwierdzenia z karta produktu.
+- Filamenty ROSA3D (`ROSA3D PLA/PETG/ABS/TPU @Alfawise U30`) i procesy `0.20mm ABS` (brim 8 mm) oraz `0.20mm TPU` (15-20 mm/s). Temperatury: PLA 210/60, PETG 232/70 (kalibracja temperatury: najlepiej 230-235), ABS 240/100 (wymaga nowego PID stolu: `M303 E-1 S100 C8`), TPU 225/55. Wartosci startowe, do potwierdzenia z karta produktu.
 - Ekran przechodzi na strone druku dopiero po starcie licznika (`PRINTJOB_TIMER_AUTOSTART` wylaczone), wiec przy druku z OctoPrint potrzebne sa skrypty `M75` (przed) i `M77` (po / anulowanie). `M73 P50 R10` odpowiada `ok`.
 
 ## Stan i zadania na później
